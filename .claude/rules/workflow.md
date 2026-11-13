@@ -18,6 +18,7 @@ paths:
 /workflow/counter            One Stop desk — boxes for any service, letter on each
 /workflow/work-order/[id]    the testing bench — one workflow, both disciplines
 /workflow/letters/[id]       one letter, printed. No list: reached from the work
+/workflow/report             status of every file — office admin/head: own office; superadmin: BSTI (D159)
 /workflow/cm/[id]/…          CM: process · order · reports · labels
 /workflow/metrology/…        [not built] 12 services, each doing different work
 ```
@@ -728,4 +729,12 @@ can reuse them.
   by definition. See "Desks" above: what remains is organogram gaps, not
   missing matching. **No office head is among them any more**, so every office
   can at least start a file moving.
-
+- **The status report reads, it never records** (D159). `lib/cm/status-report.ts`
+  gathers the facts in one query; `diagnose()` in `status-diagnosis.ts` decides
+  who a file waits on and whether it is on track, overdue or **blocked** — blocked
+  meaning nobody *can* move it (retired holder, holder with no desk, no office
+  head, no counter clerk), with the fix named. **A new state or a new wait goes
+  into `diagnose()`**, or it falls back to the stage blurb and the desk
+  threshold. Thresholds are `idleThresholdDays()` in `policy.ts` and only flag.
+  It lives in `lib/cm/` because it reads CM tables; `lib/workflow/` still may
+  not import it, which is why `workflowNav()` takes a `report` flag.

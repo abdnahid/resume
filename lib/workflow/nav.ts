@@ -26,10 +26,16 @@ export function workflowNav(opts: {
   counter: boolean;
   /** Any testing work visible to this person — `workOrderCountForViewer()`. */
   workOrders?: boolean;
+  /**
+   * May read the status report — an office admin, an office head or a
+   * superadmin (D159). Callers pass `reportScope(actor) !== null`.
+   */
+  report?: boolean;
 }) {
   return [
     { label: "Files", href: "/workflow" },
     ...(opts.workOrders ? [{ label: "Work orders", href: "/workflow/work-order" }] : []),
     ...(opts.counter ? [{ label: "One Stop", href: "/workflow/counter" }] : []),
+    ...(opts.report ? [{ label: "Report", href: "/workflow/report" }] : []),
   ];
 }

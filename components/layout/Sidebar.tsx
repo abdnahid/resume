@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { useSidebar } from "@/components/layout/SidebarContext";
-import { Users, DollarSign, FileText, Banknote, FileIcon, GitFork, CreditCard, Stamp, UserCircle, ClipboardCheck, Layers, Scale, Building2, ShieldCheck, CalendarClock, Armchair } from "lucide-react";
+import { Users, DollarSign, FileText, Banknote, FileIcon, GitFork, CreditCard, Stamp, UserCircle, ClipboardCheck, Layers, Scale, Building2, ShieldCheck, CalendarClock, Armchair, ClipboardList } from "lucide-react";
 
 type NavItem = {
   label: string;
@@ -56,6 +56,8 @@ const NAV: NavGroup[] = [
       { label: "Manpower",          href: "/hr/listing/manpower", icon: Users, roles: ["superadmin", "officeadmin"] },
       { label: "Director General",  href: "/hr/listing/director-general", icon: Stamp, roles: ["superadmin"] },
       { label: "Office Setup",      href: "/hr/listing/offices",   icon: Building2, roles: ["superadmin", "officeadmin"] },
+      // Lives in /workflow; listed here because an office admin works from /hr (D159).
+      { label: "Application Report", href: "/workflow/report",     icon: ClipboardList, roles: ["superadmin", "officeadmin", "office_head"] },
       { label: "Roles",             href: "/hr/listing/roles",     icon: ShieldCheck, roles: ["superadmin"] },
     ],
   },

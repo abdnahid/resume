@@ -876,3 +876,33 @@ export function sampleSubmissionDueOn(issuedAt: Date): Date {
   d.setDate(d.getDate() + SAMPLE_SUBMISSION_DAYS);
   return d;
 }
+
+/**
+ * **How long a file may sit before the status report calls it overdue** (D159).
+ *
+ * Stand-ins, isolated here per D8. BSTI has published no service standard for
+ * how long a desk may hold a licence file, so these are chosen to make the
+ * report say something rather than nothing: a week at a desk, a month for an
+ * applicant answering corrections, the sampling window for a fee and a box,
+ * two working days for a box at a counter, three weeks for a laboratory.
+ *
+ * **They flag, they never act.** Nothing refuses, lapses or escalates a file on
+ * these numbers — the same reasoning as `SAMPLE_SUBMISSION_DAYS`: a rule
+ * enforced on a figure nobody has confirmed would punish real files for an
+ * invented deadline. A laboratory order that carries its own `dueOn` is judged
+ * on that instead, because a date the wing set beats one we guessed.
+ *
+ * When the CM Wing gives a citizen-charter figure per stage, change it here and
+ * every report, screen and export follows.
+ */
+export type WaitingOn = "office_head" | "desk" | "applicant" | "counter" | "laboratory";
+
+export function idleThresholdDays(waitingOn: WaitingOn): number {
+  switch (waitingOn) {
+    case "office_head": return 3;
+    case "desk": return 7;
+    case "applicant": return 30;
+    case "counter": return 2;
+    case "laboratory": return 21;
+  }
+}

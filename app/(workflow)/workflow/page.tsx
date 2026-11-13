@@ -1,6 +1,7 @@
 import ModuleNavbar from "@/components/layout/ModuleNavbar";
 import { hasAnyRole } from "@/lib/roles";
 import { workflowNav } from "@/lib/workflow/nav";
+import { reportScope } from "@/lib/cm/status-report";
 import { workOrderCountForViewer } from "@/lib/labs/board";
 import { labActorFor } from "@/lib/labs/testing";
 import { requireInternal } from "@/lib/auth-guard";
@@ -41,6 +42,7 @@ export default async function WorkflowPage() {
   const navItems = workflowNav({
     counter: hasAnyRole(actor, "one_stop", "superadmin") && actor.officeId !== null,
     workOrders: (await workOrderCountForViewer(labActorFor(actor))) > 0,
+    report: reportScope(actor) !== null,
   });
   const scope = await inboxScope(actor);
 

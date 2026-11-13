@@ -5,6 +5,7 @@ import { requireInternal } from "@/lib/auth-guard";
 import ModuleNavbar from "@/components/layout/ModuleNavbar";
 import PageContainer from "@/components/PageContainer";
 import { workflowNav } from "@/lib/workflow/nav";
+import { reportScope } from "@/lib/cm/status-report";
 import { actorFor } from "@/lib/workflow/inbox";
 import {
   lettersForWorkOrders,
@@ -63,6 +64,7 @@ export default async function WorkOrdersPage() {
   const navItems = workflowNav({
     counter: hasAnyRole(actor, "one_stop", "superadmin") && actor.officeId !== null,
     workOrders: true,
+    report: reportScope(actor) !== null,
   });
 
   const waiting = orders.filter((o) => o.state === "awaiting_sample");

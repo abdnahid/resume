@@ -8,6 +8,7 @@ import { actorFor, consignmentsForCounter } from "@/lib/workflow/inbox";
 import { prisma } from "@/lib/prisma";
 import { hasAnyRole } from "@/lib/roles";
 import { workflowNav } from "@/lib/workflow/nav";
+import { reportScope } from "@/lib/cm/status-report";
 import { type CounterLetter, lettersForCounterBoxes } from "@/lib/cm/letter-inbox";
 import { formatPoisha } from "@/lib/payments/money";
 import { workOrderCountForViewer } from "@/lib/labs/board";
@@ -55,6 +56,7 @@ export default async function CounterPage() {
   const navItems = workflowNav({
     counter: true,
     workOrders: (await workOrderCountForViewer(labActorFor(actor))) > 0,
+    report: reportScope(actor) !== null,
   });
 
   const [office, boxes] = await Promise.all([

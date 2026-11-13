@@ -5,6 +5,7 @@ import ModuleNavbar from "@/components/layout/ModuleNavbar";
 import PageContainer from "@/components/PageContainer";
 import { requireInternal } from "@/lib/auth-guard";
 import { workflowNav } from "@/lib/workflow/nav";
+import { reportScope } from "@/lib/cm/status-report";
 import { actorFor } from "@/lib/workflow/inbox";
 import { lettersForWorkOrders } from "@/lib/cm/letter-inbox";
 import { formatPoisha } from "@/lib/payments/money";
@@ -77,6 +78,7 @@ export default async function LabOrderPage({ params }: { params: Promise<{ id: s
   const navItems = workflowNav({
     counter: hasAnyRole(wfActor, "one_stop", "superadmin") && wfActor.officeId !== null,
     workOrders: true,
+    report: reportScope(wfActor) !== null,
   });
 
   const day = (d: Date) =>
