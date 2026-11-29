@@ -49,7 +49,9 @@ export default async function DashboardLayout({
           main column started 240px in, and no width could make the two align.
         */}
         <div className="relative flex flex-1 overflow-hidden print:block print:overflow-visible">
-          <Sidebar role={role} />
+          {/* Every role held, not the primary (D122) — a DDO whose primary is
+              office_head must still see the payroll links. */}
+          <Sidebar roles={viewer.roles} />
           <main className="flex-1 overflow-y-auto print:overflow-visible">
             {children}
           </main>

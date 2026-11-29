@@ -112,7 +112,9 @@ export function getProfileCompletion(input: CompletionInput): ProfileCompletion 
   const optPersonal = [
     bool(e.bloodGroup as string), bool(e.passportNo),
     bool(e.email), bool(e.mobileOffice), bool(e.phone),
-    bool(e.placeOfBirth), bool(e.signatureLabel),
+    // The uploaded signature (D162); `signatureLabel` was a text column nobody
+    // could fill, so this item could never be completed.
+    bool(e.placeOfBirth), e.signatureFileId != null,
   ];
   const optPermAddress = [
     bool(permAddr?.division) && bool(permAddr?.district) && bool(permAddr?.houseNo),

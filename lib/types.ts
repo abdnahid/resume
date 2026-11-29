@@ -146,6 +146,30 @@ export type AwardRow = {
   date: string;
 };
 
+/**
+ * One row of the HR roster — directory fields only (D160).
+ *
+ * The roster used to receive the whole `Employee`, so every member of staff who
+ * opened it was sent NID and passport numbers, home mobiles, emergency contacts
+ * and the salary fixation of everybody they could see. Those live on the
+ * per-employee pages, which check access first; the list carries only what it
+ * renders and what its actions need.
+ */
+export type RosterRow = {
+  id: string;
+  /** The login account, for the role and password actions. */
+  userId: string | null;
+  name: { bn: string; en: string };
+  wing: string;
+  designationBn: string;
+  officeBn: string;
+  status: EmployeeStatus;
+  postingStatus: PostingStatus | null;
+  currentPostingId: number | null;
+  /** When their previous posting was relieved — shown on Approve joining. */
+  releasedAt: string | null;
+};
+
 export type Employee = {
   // ─── Common identity ─────────────────────────────────────────────
   id: string;
@@ -168,6 +192,10 @@ export type Employee = {
   phone: string;
   email: string;
   photo_label?: string;
+  /** Where the uploaded photo / signature is shown from (D162) — the internal,
+   *  access-checked route, never an S3 URL. Null when none is uploaded. */
+  photo_url?: string | null;
+  signature_url?: string | null;
 
   // ─── Employment ──────────────────────────────────────────────────
   status: EmployeeStatus;

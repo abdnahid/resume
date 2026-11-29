@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import ImageUploadField from "@/components/ImageUploadField";
 import SingleDatePopover from "../../../../_components/DateScape/SingleDatePopover";
 import { toDate, fromDate } from "@/lib/dateHelpers";
 import StepNavButton from "@/components/StepNavButton";
@@ -16,6 +17,9 @@ const RADIO_ROW  = "flex items-center gap-1.5 text-sm cursor-pointer";
 
 type Props = {
   employeeId: string;
+  /** The current photo and signature, from the access-checked route (D162). */
+  photoSrc: string | null;
+  signatureSrc: string | null;
   prevStep: string | null;
   nextStep: string | null;
   data: {
@@ -41,17 +45,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function UploadPlaceholder({ label }: { label: string }) {
-  return (
-    <div className="border-2 border-dashed border-border rounded-lg px-4 py-5 text-center cursor-pointer hover:border-slate-400 hover:bg-muted/50 transition-colors">
-      <Upload size={16} className="mx-auto mb-1.5 text-muted-foreground" />
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-[10px] text-muted-foreground/60 mt-0.5">Max 1 MB · JPG, PNG, PDF</p>
-    </div>
-  );
-}
-
-export default function PersonalForm({ employeeId, data, prevStep, nextStep }: Props) {
+export default function PersonalForm({ employeeId, data, photoSrc, signatureSrc, prevStep, nextStep }: Props) {
   const router = useRouter();
 
   const [nameEn,            setNameEn]            = useState(data.nameEn);
@@ -209,11 +203,11 @@ export default function PersonalForm({ employeeId, data, prevStep, nextStep }: P
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={LABEL}>Profile Photo</label>
-            <UploadPlaceholder label="Upload profile photo" />
+            <ImageUploadField kind="photo" label="Profile photo" src={photoSrc} />
           </div>
           <div>
             <label className={LABEL}>Signature</label>
-            <UploadPlaceholder label="Upload signature image" />
+            <ImageUploadField kind="signature" label="Signature" src={signatureSrc} />
           </div>
         </div>
       </section>

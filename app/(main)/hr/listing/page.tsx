@@ -1,26 +1,29 @@
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import { getEmployees, getUserOfficeId } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getRosterRows } from "@/lib/db";
+import { getHrAccess } from "@/lib/hr-access";
 import { getOrgPostsFlat, getOrgRoots, resolveOfficeRootId } from "@/lib/org";
 import { prisma } from "@/lib/prisma";
 import EmployeeTable from "./_components/EmployeeTable";
 
+/**
+ * The roster. Scoped by `getHrAccess()` (D160): a superadmin sees every office,
+ * everybody else their own — an office head and an office admin with actions,
+ * the rest as a directory. The rows are directory fields for everybody; see
+ * `RosterRow` for why.
+ */
 export default async function ListingPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const user = session?.user as { role?: string; id?: string } | undefined;
-  const role = user?.role ?? "employee";
+  const access = await getHrAccess();
+  if (!access) redirect("/login");
 
-  // Resolve office admin's own office
-  let myOfficeId: number | null = null;
-  if (role === "officeadmin" && user?.id) {
-    myOfficeId = await getUserOfficeId(user.id);
-  }
+  // The release modal's office and post pickers are the only reason to load the
+  // organogram here, so nobody else is sent it.
+  const needsPickers = access.can.releaseAndApprove;
 
   const [employees, orgPosts, orgRoots, rawOffices] = await Promise.all([
-    getEmployees({ role, officeId: myOfficeId ?? undefined }),
-    getOrgPostsFlat(),
-    getOrgRoots(),
-    prisma.office.findMany({ orderBy: { id: "asc" } }),
+    access.unscoped ? Promise.resolve([]) : getRosterRows(access.officeId),
+    needsPickers ? getOrgPostsFlat() : Promise.resolve([]),
+    needsPickers ? getOrgRoots() : Promise.resolve([]),
+    needsPickers ? prisma.office.findMany({ orderBy: { id: "asc" } }) : Promise.resolve([]),
   ]);
 
   const offices = rawOffices.map((o) => ({
@@ -37,8 +40,8 @@ export default async function ListingPage() {
     <div>
       <EmployeeTable
         employees={employees}
-        role={role}
-        myOfficeId={myOfficeId}
+        can={access.can}
+        unscoped={access.unscoped}
         orgPosts={orgPosts}
         wings={wings}
         offices={offices}

@@ -20,6 +20,8 @@ const ROLE_STYLE: Record<string, string> = {
   officeadmin: "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
   case_officer: "bg-violet-50 text-violet-700 ring-1 ring-violet-200",
   data_entry: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+  accounts_manager: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+  ddo: "bg-teal-50 text-teal-700 ring-1 ring-teal-200",
   employee: "bg-slate-100 text-slate-500 ring-1 ring-slate-200",
 };
 
@@ -39,13 +41,21 @@ export default function RoleManager({
   employees,
   offices,
   me,
+  grantable,
+  initialSearch,
 }: {
   employees: Row[];
+  /** Empty for an office admin — they see one office and need no picker. */
   offices: { id: number; nameEn: string }[];
   me: string;
+  /** The roles this viewer may change. Every other chip is shown, read-only. */
+  grantable: string[];
+  /** From `?q=` — the roster's Assign Role action lands here on one person. */
+  initialSearch: string;
 }) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const isOfficeAdminView = offices.length === 0;
   const [officeFilter, setOfficeFilter] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
@@ -125,8 +135,9 @@ export default function RoleManager({
             <ShieldCheck size={18} /> Roles
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-3xl">
-            Everyone imported from the HR export starts as an employee. Promote
-            office admins, case officers and data entry staff here.
+            {isOfficeAdminView
+              ? "Your office's staff. You can grant Data entry, Accounts manager and DDO — the office's payroll chain. The other roles are shown so you can see who holds them; a superadmin assigns those."
+              : "Everyone imported from the HR export starts as an employee. Promote office admins, case officers and data entry staff here."}
           </p>
         </div>
 
@@ -172,16 +183,18 @@ export default function RoleManager({
               className={`${INPUT} w-full pl-9`}
             />
           </div>
-          <select
-            value={officeFilter}
-            onChange={(e) => setOfficeFilter(e.target.value)}
-            className={`${INPUT} w-64 cursor-pointer`}
-          >
-            <option value="">All offices</option>
-            {offices.map((o) => (
-              <option key={o.id} value={o.id}>{o.nameEn}</option>
-            ))}
-          </select>
+          {!isOfficeAdminView && (
+            <select
+              value={officeFilter}
+              onChange={(e) => setOfficeFilter(e.target.value)}
+              className={`${INPUT} w-64 cursor-pointer`}
+            >
+              <option value="">All offices</option>
+              {offices.map((o) => (
+                <option key={o.id} value={o.id}>{o.nameEn}</option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm divide-y divide-slate-50">
@@ -215,14 +228,21 @@ export default function RoleManager({
                 <div className="flex flex-wrap gap-1 justify-end shrink-0 w-[30rem]">
                   {ROLES.map((r) => {
                     const held = (e.roles.length ? e.roles : [e.role]).includes(r.value);
+                    const mayChange = grantable.includes(r.value);
+                    // A role this viewer cannot change is shown only if held —
+                    // an office admin needs to see who the office head is, not
+                    // a row of buttons that would all refuse.
+                    if (!mayChange && !held) return null;
                     return (
                       <button
                         key={r.value}
                         type="button"
-                        title={r.hint}
-                        disabled={saving === e.id}
+                        title={mayChange ? r.hint : `${r.hint} — assigned by a superadmin`}
+                        disabled={saving === e.id || !mayChange}
                         onClick={() => toggle(e, r.value)}
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors disabled:opacity-50 ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
+                          mayChange ? "disabled:opacity-50" : "cursor-default"
+                        } ${
                           held
                             ? `${ROLE_STYLE[r.value] ?? "bg-slate-100"} border-transparent`
                             : "border-slate-200 text-slate-400 hover:border-slate-400 hover:text-slate-600"

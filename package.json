@@ -42,9 +42,12 @@
     "db:deploy": "prisma migrate deploy && prisma generate",
     "db:status": "prisma migrate status",
     "db:restore": "tsx prisma/import/restore-from-csv.ts",
-    "labs:reconcile": "tsx prisma/import/reconcile-sub-products.ts"
+    "labs:reconcile": "tsx prisma/import/reconcile-sub-products.ts",
+    "storage:check": "tsx prisma/storage-check.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1164.0",
+    "@aws-sdk/s3-request-presigner": "3.1164.0",
     "@base-ui/react": "^1.4.1",
     "@hookform/resolvers": "^5.9.1",
     "@prisma/adapter-pg": "^7.8.0",

@@ -13,7 +13,14 @@
  * kept in step **here and nowhere else** so the two cannot drift.
  */
 import { prisma } from "@/lib/prisma";
-import { isAssignableRole, primaryRole, type AssignableRole } from "@/lib/roles";
+import {
+  isAssignableRole,
+  primaryRole,
+  roleLabel,
+  OFFICE_GRANTABLE_ROLES,
+  type AssignableRole,
+} from "@/lib/roles";
+import { currentOfficeOf } from "@/lib/hr-access";
 
 export type SetRolesResult = {
   employeeId: string;
@@ -34,6 +41,12 @@ export async function setRoles(args: {
   roles: string[];
   /** The employee id of whoever is doing this, for the self-demotion guard. */
   actingEmployeeId: string;
+  /**
+   * Null for a superadmin, who may grant anything to anyone. Otherwise the
+   * acting office admin's office (D160): they may change only
+   * `OFFICE_GRANTABLE_ROLES`, and only for somebody posted there.
+   */
+  officeScope: number | null;
 }): Promise<SetRolesResult> {
   const wanted = [...new Set(args.roles)].filter(isAssignableRole);
   if (!wanted.length)
@@ -49,11 +62,37 @@ export async function setRoles(args: {
   if (!employee?.userId || !employee.user) throw new Error("Employee not found");
   const held = employee.user.roles.length ? employee.user.roles : [employee.user.role];
 
+  // ── An office admin works inside their office, on the branch roles ─────
+  // Checked against the *change*, not the set: the admin sends the whole set
+  // back, including roles they may not touch, and those must arrive unchanged.
+  if (args.officeScope !== null) {
+    if ((await currentOfficeOf(employee.id)) !== args.officeScope)
+      throw new Error("Employee not found");
+    const changed = [
+      ...held.filter((r) => !wanted.includes(r as AssignableRole)),
+      ...wanted.filter((r) => !held.includes(r)),
+    ];
+    // `employee` grants nothing and is what a set falls back to when its last
+    // branch role is removed, so it moves freely.
+    const outside = changed.filter(
+      (r) => r !== "employee" && !OFFICE_GRANTABLE_ROLES.includes(r as AssignableRole),
+    );
+    if (outside.length)
+      throw new Error(
+        `An office admin can grant only ${OFFICE_GRANTABLE_ROLES.map(roleLabel).join(", ")}. ` +
+          `${outside.map(roleLabel).join(", ")} is assigned by a superadmin.`,
+      );
+  }
+
   // ── You cannot demote yourself ─────────────────────────────────────────
   // Role assignment is itself superadmin-only, so a superadmin who removes
   // their own loses the ability to restore it. With one superadmin on the
   // roster that locks everybody out permanently.
-  if (employee.id === args.actingEmployeeId && !wanted.includes("superadmin"))
+  if (
+    employee.id === args.actingEmployeeId &&
+    held.includes("superadmin") &&
+    !wanted.includes("superadmin")
+  )
     throw new Error(
       "You cannot remove your own superadmin role — only a superadmin can assign roles, so you could not restore it. Have another superadmin do it.",
     );

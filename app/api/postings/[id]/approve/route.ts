@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getUserOfficeId } from "@/lib/db";
+import { getHrAccess } from "@/lib/hr-access";
 
 // POST /api/postings/[id]/approve
 // Body: { joinedAt }
@@ -11,11 +9,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-  const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "superadmin" && role !== "officeadmin") {
+  // Superadmin, or an office admin at the posting's office (D160).
+  const access = await getHrAccess();
+  if (!access?.can.releaseAndApprove) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -36,9 +32,8 @@ export async function POST(
   }
 
   // Office admin can only approve postings at their office
-  if (role === "officeadmin") {
-    const myOfficeId = await getUserOfficeId(session.user.id);
-    if (posting.officeId !== myOfficeId) {
+  if (!access.can.pickOffice) {
+    if (access.officeId === null || posting.officeId !== access.officeId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
   }

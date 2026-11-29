@@ -20,6 +20,8 @@ export const ASSIGNABLE_ROLES = [
   "wing_head",
   "lab_entry",
   "testing_officer",
+  "accounts_manager",
+  "ddo",
   "data_entry",
   "employee",
 ] as const;
@@ -59,7 +61,21 @@ export const ROLE_LABELS: { value: AssignableRole; label: string; hint: string }
     label: "Testing officer",
     hint: "Runs tests and enters results. Usually an Examiner; an AD where there is none.",
   },
-  { value: "data_entry", label: "Data entry", hint: "Records only" },
+  {
+    value: "accounts_manager",
+    label: "Accounts manager",
+    hint: "Checks fixations and processes salary for their office, then sends it to the DDO",
+  },
+  {
+    value: "ddo",
+    label: "DDO",
+    hint: "Drawing and Disbursing Officer — approves fixations and processed salary for their office",
+  },
+  {
+    value: "data_entry",
+    label: "Data entry",
+    hint: "Enters fixations for their office, for the accounts manager to check",
+  },
   { value: "employee", label: "Employee", hint: "Their own profile" },
 ];
 
@@ -126,8 +142,28 @@ export const ROLE_PRECEDENCE: readonly AssignableRole[] = [
   "wing_head",
   "lab_entry",
   "testing_officer",
+  // The payroll pair sit low on purpose (D160). `User.role` is still compared
+  // directly in older checks, so a new role placed above an existing one would
+  // change the primary of whoever is granted it, and move them on screens that
+  // have nothing to do with payroll. Every payroll check asks `hasRole()`.
+  "ddo",
+  "accounts_manager",
   "data_entry",
   "employee",
+];
+
+/**
+ * **The roles an office admin may grant, and only within their own office**
+ * (D160). Everything else is superadmin's. These are the branch payroll chain —
+ * an office runs its own salaries on its own cheque, so who enters, checks and
+ * approves them is the office's own decision. Granting anything with reach
+ * beyond the office (office head, the lab roles, case officer, admin itself)
+ * stays with superadmin.
+ */
+export const OFFICE_GRANTABLE_ROLES: readonly AssignableRole[] = [
+  "data_entry",
+  "accounts_manager",
+  "ddo",
 ];
 
 /** The primary for a set — the one `User.role` must hold. */

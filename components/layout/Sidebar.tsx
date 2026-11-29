@@ -58,7 +58,8 @@ const NAV: NavGroup[] = [
       { label: "Office Setup",      href: "/hr/listing/offices",   icon: Building2, roles: ["superadmin", "officeadmin"] },
       // Lives in /workflow; listed here because an office admin works from /hr (D159).
       { label: "Application Report", href: "/workflow/report",     icon: ClipboardList, roles: ["superadmin", "officeadmin", "office_head"] },
-      { label: "Roles",             href: "/hr/listing/roles",     icon: ShieldCheck, roles: ["superadmin"] },
+      // An office admin assigns the branch payroll roles for their office (D160).
+      { label: "Roles",             href: "/hr/listing/roles",     icon: ShieldCheck, roles: ["superadmin", "officeadmin"] },
     ],
   },
   {
@@ -71,7 +72,7 @@ const NAV: NavGroup[] = [
   },
 ];
 
-export default function Sidebar({ role }: { role: string }) {
+export default function Sidebar({ roles }: { roles: string[] }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href;
 
@@ -119,7 +120,7 @@ export default function Sidebar({ role }: { role: string }) {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {NAV.map((group) => {
             const visibleItems = group.items.filter(
-              (item) => !item.roles || item.roles.includes(role),
+              (item) => !item.roles || item.roles.some((r) => roles.includes(r)),
             );
             if (visibleItems.length === 0) return null;
 

@@ -1,22 +1,16 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getUserOfficeId } from "@/lib/db";
+import { getHrAccess } from "@/lib/hr-access";
 
-async function getSession() {
-  return auth.api.getSession({ headers: await headers() });
-}
-
+/**
+ * Superadmin, or an office admin acting on their own office (D160). `scoped`
+ * is true for the latter; their office comes from their live posting, the same
+ * rule the roster applies.
+ */
 async function requireAdminWithOffice() {
-  const session = await getSession();
-  if (!session) return null;
-  const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "superadmin" && role !== "officeadmin") return null;
-  const officeId = role === "officeadmin"
-    ? await getUserOfficeId(session.user.id)
-    : null;
-  return { role, officeId };
+  const access = await getHrAccess();
+  if (!access?.can.releaseAndApprove) return null;
+  return { scoped: !access.can.pickOffice, officeId: access.officeId };
 }
 
 // PATCH /api/postings/[id]
@@ -50,7 +44,7 @@ export async function PATCH(
   }
 
   // Office admin can only release from their own office
-  if (admin.role === "officeadmin" && posting.officeId !== admin.officeId) {
+  if (admin.scoped && posting.officeId !== admin.officeId) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -99,10 +93,8 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "superadmin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const access = await getHrAccess();
+  if (!access?.can.superadminActions) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const id = parseInt((await params).id);
   await prisma.posting.delete({ where: { id } });

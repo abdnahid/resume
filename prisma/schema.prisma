@@ -81,6 +81,14 @@ enum Role {
   /// Assistant Director tests as well, which is exactly why this is a role and
   /// not a designation. Holding it is what allows a result to be written.
   testing_officer
+  /// **Checks a fixation and processes a month's salary**, then sends it to the
+  /// DDO for approval (D160). Scoped to their own office. Granted by a
+  /// superadmin or by that office's admin.
+  accounts_manager
+  /// **Drawing and Disbursing Officer** — approves fixations and processed
+  /// salary for their office (D160). Nothing is paid without this approval.
+  /// Granted by a superadmin or by that office's admin.
+  ddo
   employee
   /// Inert. Clients are gated by `accountType`, not by role — this exists so a
   /// client row never reads as `employee` and trips an internal role check.
@@ -721,6 +729,14 @@ model Employee {
   placeOfBirth   String?
   signatureLabel String?
   photoLabel     String?
+  /// The uploaded profile photo and signature (D162), in the document store.
+  /// Set from the employee's own profile; shown on the resume and the ID card
+  /// to whoever may open those. `photoLabel`/`signatureLabel` are the import's
+  /// old text columns and are no longer what decides whether one exists.
+  photoFileId     Int?
+  photoFile       StoredFile? @relation("EmployeePhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  signatureFileId Int?
+  signatureFile   StoredFile? @relation("EmployeeSignature", fields: [signatureFileId], references: [id], onDelete: SetNull)
   wing           String?
 
   // Contact
@@ -4434,4 +4450,50 @@ enum SampleLetterKind {
   applicant
   /// To an office's One Stop counter: a box is coming.
   one_stop
+}
+
+// ─── Stored files — the kernel document store (D47, D161) ─────────────────────
+
+/// **One uploaded file whose bytes live in S3.** The platform's only file store:
+/// every module that keeps a PDF or an image points a column at a row here, and
+/// none keeps bytes of its own (§1 — a module never owns data another needs).
+///
+/// The row is the record; the object is the payload. The object key never
+/// leaves the server, and a download is a short-lived signed URL issued by the
+/// *owning* module's route after its own access check — the store does not know
+/// who may read what, because only the owner does.
+model StoredFile {
+  id Int @id @default(autoincrement())
+
+  /// The S3 object key, `<purpose>/<yyyy>/<mm>/<random>`. Random, never derived
+  /// from the file name or the owner, so a key reveals nothing and cannot be
+  /// guessed from a neighbour.
+  objectKey String @unique
+
+  /// What the file is for — `application_document`, `sku_artwork`,
+  /// `employee_photo`… It decides the allowed types and size
+  /// (`lib/storage/policy.ts`) and the key's prefix.
+  purpose String
+
+  /// As the uploader named it. Shown, and offered as the download name — never
+  /// used to build a path.
+  fileName String
+  /// Sniffed from the bytes, not taken from the browser's claim.
+  mimeType  String
+  sizeBytes Int
+  /// Of the bytes as stored, so a file can be proved unchanged later.
+  sha256 String
+
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+
+  /// Soft delete. The object is removed from S3; the row stays, so a record that
+  /// once pointed here can still say what was there.
+  deletedAt DateTime?
+
+  // Owners. A row is normally held by exactly one of these.
+  employeePhotoOf     Employee[] @relation("EmployeePhoto")
+  employeeSignatureOf Employee[] @relation("EmployeeSignature")
+
+  @@index([purpose])
 }

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getOrgPostsFlat, getOrgRoots, resolveOfficeRootId } from "@/lib/org";
 
 import PersonalForm    from "./personal/_components/PersonalForm";
+import { employeeImageSrc } from "@/lib/employee-images";
 import AddressForm     from "./address/_components/AddressForm";
 import BankForm        from "./bank/_components/BankForm";
 import EducationForm   from "./education/_components/EducationForm";
@@ -107,6 +108,8 @@ export default async function ProfilePage({
         <StepHeader />
         <PersonalForm
           employeeId={employeeId}
+          photoSrc={employeeImageSrc(employeeId, "photo", employee.photoFileId)}
+          signatureSrc={employeeImageSrc(employeeId, "signature", employee.signatureFileId)}
           data={{
             nameEn: employee.nameEn, nameBn: employee.nameBn,
             fatherNameEn: employee.fatherNameEn, fatherNameBn: employee.fatherNameBn,

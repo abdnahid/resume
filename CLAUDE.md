@@ -68,6 +68,11 @@ Two rules from the spec that carry real weight:
   username is the employee ID; `phone-number` plugin for clients, mapped onto
   `User.mobile`)
 - shadcn/ui + `@base-ui/react`, lucide-react
+- AWS S3 for every stored PDF and image — `lib/storage/` (D161). `policy.ts`
+  is Prisma-free; `index.ts` is the server half. Reads only `S3_*` env vars,
+  never `AWS_*` or `~/.aws` — the account is shared with another project.
+  An owner's route checks access, then calls `signedUrl()`; there is no generic
+  file route. `npm run storage:check` proves the bucket.
 - zod + react-hook-form (`@hookform/resolvers`) for CM form validation (D56).
   HR's forms are still plain `useState` and are being left that way.
 
@@ -102,7 +107,7 @@ The HR screens, all under `/hr/listing` unless noted:
 
 | Route | What it is | Who |
 |---|---|---|
-| `/hr/listing` | the roster | all staff, scoped by office |
+| `/hr/listing` | the roster — directory fields only; resumes and cards behind `lib/hr-access.ts` (D160) | all staff, own office; superadmin all |
 | `/hr/listing/fixation` | salary structure per employee, and the Process button | superadmin, officeadmin |
 | `/hr/listing/salary` | processed months, payslips | scoped; own row only for others |
 | `/hr/listing/salary/slip/[id]` | one payslip, screen and PDF | as above |
@@ -110,7 +115,7 @@ The HR screens, all under `/hr/listing` unless noted:
 | `/hr/listing/salary-heads` | the allowance/deduction catalogue | superadmin |
 | `/hr/listing/cases` | court cases and verdicts | superadmin, case_officer |
 | `/hr/listing/offices` | office contact, zone and bank details | superadmin; own office for officeadmin |
-| `/hr/listing/roles` | who holds which role | superadmin |
+| `/hr/listing/roles` | who holds which role | superadmin; officeadmin grants data entry / accounts manager / DDO in own office (D160) |
 | `/hr/listing/desks` | designation (one) and desks (primary + additional charges) per person (D153) | superadmin |
 | `/hr/listing/desks/assign` | bulk seating — propose, review, apply (D149) | superadmin |
 | `/hr/listing/manpower` | sanctioned vs posted, and desks outside the organogram (D155) | superadmin, officeadmin |
@@ -285,6 +290,13 @@ else is INTERNAL only.
   normally an Examiner, an Assistant Director where no Examiner post is filled,
   which is exactly why it is a role and not a designation. **Neither has any
   holders yet.**
+
+- **`accounts_manager` and `ddo` are payroll's two roles** (D160), with
+  `data_entry` below them: data entry enters a fixation, the accounts manager
+  checks it and processes salary, the DDO approves both. All three are
+  per office and an office admin grants them (`OFFICE_GRANTABLE_ROLES`).
+  **HR access is decided in `lib/hr-access.ts`** — roster scope, resume, card,
+  release, role assignment. Ask it rather than comparing roles inline.
 
 - **OTP is not enabled.** `sendOTP` throws by design. The schema already carries
   `mobileVerifiedAt`, so SMS drops in without a migration.

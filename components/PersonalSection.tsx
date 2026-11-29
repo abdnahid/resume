@@ -19,7 +19,7 @@ export default function PersonalSection({ personal, emergency }: Props) {
       <div className="grid grid-cols-[140px_1fr] items-start gap-6">
         {/* Photo slot */}
         <div>
-          <PhotoSlot label={personal.photo_label} />
+          <PhotoSlot src={personal.photo_url ?? null} name={personal.name.en} />
         </div>
 
         {/* Right — name + details + parents + contact + emergency */}
@@ -67,15 +67,27 @@ export default function PersonalSection({ personal, emergency }: Props) {
   );
 }
 
-function PhotoSlot({ label }: { label?: string }) {
+/**
+ * The uploaded photo where there is one (D162), the emblem placeholder where
+ * there is not. A plain `<img>`, not `next/image`: the source is an
+ * access-checked route that redirects to a short-lived signed URL, which the
+ * image optimiser would fetch without the viewer's session and cache past its
+ * expiry.
+ */
+function PhotoSlot({ src, name }: { src: string | null; name: string }) {
   return (
     <div className="photo-stripes relative grid h-[170px] w-[140px] place-items-center border border-rule-strong text-center font-mono text-[7.5pt] uppercase leading-snug tracking-[0.18em] text-ink-3">
-      <Image
-        src="/pp.jpg"
-        alt="Government emblem placeholder"
-        fill
-        className="object-cover p-[2px]"
-      />
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={`Photo of ${name}`} className="absolute inset-0 h-full w-full object-cover p-[2px]" />
+      ) : (
+        <Image
+          src="/pp.jpg"
+          alt="Government emblem placeholder"
+          fill
+          className="object-cover p-[2px]"
+        />
+      )}
       <span className="absolute -left-px -top-px h-2.5 w-2.5 border border-b-0 border-r-0 border-accent" />
       <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border border-l-0 border-t-0 border-accent" />
     </div>

@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getUserOfficeId } from "@/lib/db";
+import { getHrAccess } from "@/lib/hr-access";
 
 // POST /api/employees/[id]/release
 // Body: { releasedAt, orderNo?, orderDate?, newOfficeId, newOrgPostId? }
@@ -15,11 +13,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-    const role = (session.user as { role?: string }).role ?? "";
-    if (role !== "superadmin" && role !== "officeadmin") {
+    // Superadmin, or an office admin releasing from their own office (D160).
+    const access = await getHrAccess();
+    if (!access?.can.releaseAndApprove) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -40,8 +36,8 @@ export async function POST(
     });
 
     // Office admin can only release employees from their own office
-    if (role === "officeadmin") {
-      const myOfficeId = await getUserOfficeId(session.user.id);
+    if (!access.can.pickOffice) {
+      const myOfficeId = access.officeId;
       const employeeOfficeId =
         currentPosting?.officeId ??
         (await prisma.employee.findUnique({ where: { id: employeeId }, select: { officeId: true } }))?.officeId;

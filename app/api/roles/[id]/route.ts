@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
-import { getViewer } from "@/lib/auth-guard";
-import { hasRole } from "@/lib/roles";
+import { getHrAccess } from "@/lib/hr-access";
 import { setRoles } from "@/lib/roles-service";
 
 /**
- * Set an employee's roles. Superadmin only.
+ * Set an employee's roles.
+ *
+ * A superadmin may set anything for anyone. An office admin may grant and
+ * remove the branch payroll roles — data entry, accounts manager, DDO — for
+ * staff of their own office (D160); `setRoles()` enforces both halves, so this
+ * route only says which scope applies.
  *
  * The `[id]` is the **employee id**, not the user id — that is what an
  * administrator knows and what every other screen is keyed on.
@@ -13,11 +17,16 @@ import { setRoles } from "@/lib/roles-service";
  * older caller keeps working, and means "these and nothing else".
  */
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
-  const viewer = await getViewer();
-  if (!viewer || viewer.accountType !== "INTERNAL")
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  if (!hasRole(viewer, "superadmin"))
-    return NextResponse.json({ error: "Only a superadmin can assign roles." }, { status: 403 });
+  const access = await getHrAccess();
+  if (!access) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!access.can.assignRoles)
+    return NextResponse.json(
+      { error: "Only a superadmin or an office admin can assign roles." },
+      { status: 403 },
+    );
+  // An office admin with no office on record has nobody to act on.
+  if (access.unscoped)
+    return NextResponse.json({ error: "Your account has no office on record." }, { status: 403 });
 
   const { id } = await context.params;
 
@@ -40,7 +49,8 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     const r = await setRoles({
       employeeId: id,
       roles,
-      actingEmployeeId: viewer.employeeId ?? "",
+      actingEmployeeId: access.viewer.employeeId ?? "",
+      officeScope: access.can.pickOffice ? null : access.officeId,
     });
     return NextResponse.json(r);
   } catch (e) {

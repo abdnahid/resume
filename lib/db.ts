@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { employeesOfOffice } from "./salary/payroll";
+import { employeeImageSrc } from "./employee-images";
 import type {
   Employee,
   EmployeeRecord,
@@ -20,6 +21,7 @@ import type {
   ForeignTrainingRow,
   PublicationRow,
   AwardRow,
+  RosterRow,
 } from "./types";
 import type {
   Employee as DbEmployee,
@@ -410,6 +412,8 @@ function mapEmployee(
     phone: emp.phone ?? "",
     email: emp.email ?? "",
     photo_label: emp.photoLabel ?? undefined,
+    photo_url: employeeImageSrc(emp.id, "photo", emp.photoFileId),
+    signature_url: employeeImageSrc(emp.id, "signature", emp.signatureFileId),
     status: emp.status as Employee["status"],
     category: emp.category,
     wing: unitChain,
@@ -463,12 +467,92 @@ const CURRENT_POSTING_INCLUDE = {
   },
 } as const;
 
+/**
+ * The HR roster — directory fields only, for the offices the caller is allowed
+ * (D160). Pass `officeId` to scope to one office; pass `null` for every office,
+ * which only a superadmin may be given. Scope is decided by `getHrAccess()`, not
+ * here.
+ *
+ * Designation, wing and office are derived exactly as `mapEmployee()` derives
+ * them — current posting first, the import's columns as the fallback — so a
+ * row reads the same here as on the employee's own pages.
+ */
+export async function getRosterRows(officeId: number | null): Promise<RosterRow[]> {
+  const rows = await prisma.employee.findMany({
+    where: officeId === null ? undefined : employeesOfOffice(officeId),
+    select: {
+      id: true,
+      userId: true,
+      nameBn: true,
+      nameEn: true,
+      status: true,
+      wing: true,
+      designationBn: true,
+      office: { select: { nameBn: true } },
+      postings: {
+        where: { relievedAt: null },
+        take: 1,
+        select: {
+          id: true,
+          status: true,
+          office: { select: { nameBn: true } },
+          orgPost: {
+            select: {
+              nameBn: true,
+              unit: { select: { nameEn: true, parent: { select: { nameEn: true } } } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: { id: "asc" },
+  });
+
+  const previous = await prisma.posting.findMany({
+    where: { employeeId: { in: rows.map((r) => r.id) }, relievedAt: { not: null } },
+    select: { employeeId: true, relievedAt: true },
+    orderBy: { createdAt: "desc" },
+    distinct: ["employeeId"],
+  });
+  const releasedAt = new Map(previous.map((p) => [p.employeeId, p.relievedAt]));
+
+  return rows.map((emp) => {
+    const cp = emp.postings[0] ?? null;
+    const wing = cp?.orgPost
+      ? [cp.orgPost.unit.parent?.nameEn, cp.orgPost.unit.nameEn].filter(Boolean).join(" › ")
+      : (emp.wing ?? "");
+    return {
+      id: emp.id,
+      userId: emp.userId,
+      name: { bn: emp.nameBn, en: emp.nameEn },
+      wing,
+      designationBn: cp?.orgPost?.nameBn ?? emp.designationBn ?? "",
+      officeBn: (cp?.office ?? emp.office).nameBn,
+      status: emp.status as RosterRow["status"],
+      postingStatus: cp ? (cp.status as RosterRow["postingStatus"]) : null,
+      currentPostingId: cp?.id ?? null,
+      releasedAt: releasedAt.get(emp.id) ?? null,
+    };
+  });
+}
+
+/**
+ * The office a signed-in user works at: their live posting, falling back to the
+ * legacy `Employee.officeId` — the same rule as `employeesOfOffice()` and
+ * `currentOfficeOf()`. It read the legacy column alone, so an office admin who
+ * had been transferred saw the new office's roster but could only release and
+ * approve at the old one.
+ */
 export async function getUserOfficeId(userId: string): Promise<number | null> {
   const emp = await prisma.employee.findUnique({
     where: { userId },
-    select: { officeId: true },
+    select: {
+      officeId: true,
+      postings: { where: { relievedAt: null }, take: 1, select: { officeId: true } },
+    },
   });
-  return emp?.officeId ?? null;
+  if (!emp) return null;
+  return emp.postings[0]?.officeId ?? emp.officeId;
 }
 
 export async function getEmployees(options?: {

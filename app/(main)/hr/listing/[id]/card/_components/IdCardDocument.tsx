@@ -121,7 +121,14 @@ export default function IdCardDocument({
           {/* Photo */}
           <div className="flex justify-center py-4">
             <div className="photo-stripes h-28 w-24 rounded-md border border-rule-strong flex items-center justify-center overflow-hidden">
-              <User size={44} className="text-ink-4" strokeWidth={1.4} />
+              {record.photo_url ? (
+                // A plain <img>: the source is an access-checked route that
+                // redirects to a short-lived signed URL (D162).
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={record.photo_url} alt={`Photo of ${record.name.en}`} className="h-full w-full object-cover" />
+              ) : (
+                <User size={44} className="text-ink-4" strokeWidth={1.4} />
+              )}
             </div>
           </div>
 

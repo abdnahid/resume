@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X, ChevronDown, UserCheck, Network } from "lucide-react";
 import { FilterSearch, FilterSelect, FilterSelectOption } from "@/app/(main)/_components/filters";
-import type { Employee, EmployeeStatus } from "@/lib/types";
+import type { RosterRow, EmployeeStatus } from "@/lib/types";
+import type { HrAccess } from "@/lib/hr-access";
 import type { OrgPostFlat, OrgRoot } from "@/lib/org";
 import PageContainer from "@/components/PageContainer";
 
@@ -21,7 +22,7 @@ type OfficeOption = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const IS_ADMIN = (r: string) => r === "superadmin" || r === "officeadmin";
+type Can = HrAccess["can"];
 
 const STATUS_CONFIG: Record<EmployeeStatus, { label: string; className: string }> = {
   active:   { label: "Active",   className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" },
@@ -197,7 +198,7 @@ function ReleaseModal({
   offices,
   onClose,
 }: {
-  employee: Employee;
+  employee: RosterRow;
   orgPosts: OrgPostFlat[];
   wings: OrgRoot[];
   offices: OfficeOption[];
@@ -250,7 +251,7 @@ function ReleaseModal({
             <h3 className="font-semibold text-slate-900">Release from Post</h3>
             <p className="text-sm text-slate-500 mt-0.5 font-bn-serif">{employee.name.bn}</p>
             <p className="text-xs text-slate-400 mt-0.5">
-              Current: {employee.current_job.designation_bn || "—"} · {employee.current_job.office_bn}
+              Current: {employee.designationBn || "—"} · {employee.officeBn}
             </p>
           </div>
           <button type="button" onClick={onClose} className="ml-3 shrink-0 text-slate-400 hover:text-slate-600 cursor-pointer">
@@ -314,7 +315,7 @@ function ApproveModal({
   employee,
   onClose,
 }: {
-  employee: Employee;
+  employee: RosterRow;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -346,7 +347,7 @@ function ApproveModal({
             <h3 className="font-semibold text-slate-900">Approve Joining</h3>
             <p className="text-sm text-slate-500 mt-0.5 font-bn-serif">{employee.name.bn}</p>
             <p className="text-xs text-slate-400 mt-0.5">
-              Pending: {employee.current_job.designation_bn || "—"} · {employee.current_job.office_bn}
+              Pending: {employee.designationBn || "—"} · {employee.officeBn}
             </p>
             {employee.releasedAt && (
               <p className="text-xs text-amber-600 mt-1.5 flex items-center gap-1">
@@ -391,88 +392,13 @@ function ApproveModal({
   );
 }
 
-// ─── Assign Role Modal ────────────────────────────────────────────────────────
-
-function AssignRoleModal({
-  employee,
-  onClose,
-}: {
-  employee: Employee;
-  onClose: () => void;
-}) {
-  const router = useRouter();
-  const [role, setRole]   = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError]   = useState("");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!role) { setError("Select a role"); return; }
-    setSaving(true); setError("");
-    try {
-      const res = await fetch(`/api/users/${employee.userId}/role`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role }),
-      });
-      if (!res.ok) { const j = await res.json(); setError(j.error ?? "Failed"); return; }
-      router.refresh();
-      onClose();
-    } finally { setSaving(false); }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
-        <div className="flex items-start justify-between mb-5">
-          <div>
-            <h3 className="font-semibold text-slate-900">Assign System Role</h3>
-            <p className="text-sm text-slate-500 mt-0.5 font-bn-serif">{employee.name.bn}</p>
-          </div>
-          <button type="button" onClick={onClose} className="ml-3 shrink-0 text-slate-400 hover:text-slate-600 cursor-pointer">
-            <X size={18} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Role</label>
-            <select value={role} onChange={(e) => setRole(e.target.value)} className={INPUT}>
-              <option value="">— Select role —</option>
-              <option value="officeadmin">Office Admin</option>
-              <option value="data_entry">Data Entry</option>
-              <option value="employee">Employee</option>
-            </select>
-            <p className="text-xs text-slate-400 mt-1.5">
-              Office Admin: manage employees &amp; approve postings.<br />
-              Data Entry: read-only access to salary &amp; bank advice.<br />
-              Employee: view own profile only.
-            </p>
-          </div>
-
-          {error && <p className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
-
-          <div className="flex gap-2">
-            <button type="submit" disabled={saving} className="flex-1 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-700 disabled:opacity-50 cursor-pointer transition-colors">
-              {saving ? "Saving…" : "Assign Role"}
-            </button>
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors">
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 // ─── Reset Password Modal ─────────────────────────────────────────────────────
 
 function ResetPasswordModal({
   employee,
   onClose,
 }: {
-  employee: Employee;
+  employee: RosterRow;
   onClose: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -540,18 +466,16 @@ function ResetPasswordModal({
 
 function AdminActionMenu({
   employee,
-  role,
+  can,
   onRelease,
   onApprove,
-  onAssignRole,
   onResetPassword,
 }: {
-  employee: Employee;
-  role: string;
-  onRelease: (e: Employee) => void;
-  onApprove: (e: Employee) => void;
-  onAssignRole: (e: Employee) => void;
-  onResetPassword: (e: Employee) => void;
+  employee: RosterRow;
+  can: Can;
+  onRelease: (e: RosterRow) => void;
+  onApprove: (e: RosterRow) => void;
+  onResetPassword: (e: RosterRow) => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -565,7 +489,7 @@ function AdminActionMenu({
   }, []);
 
   const close = () => setOpen(false);
-  const isSuperAdmin = role === "superadmin";
+  const isSuperAdmin = can.superadminActions;
   const { postingStatus, currentPostingId } = employee;
 
   return (
@@ -582,7 +506,8 @@ function AdminActionMenu({
       {open && (
         <div className="absolute z-50 right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1">
 
-          {/* View Resume → superadmin + officeadmin */}
+          {/* View Resume → superadmin, officeadmin, office_head (D160) */}
+          {can.viewResume && (
           <Link
             href={`/hr/listing/${employee.id}/resume`}
             onClick={close}
@@ -591,8 +516,10 @@ function AdminActionMenu({
             <span className="text-sky-400"><ResumeIcon /></span>
             View Resume
           </Link>
+          )}
 
           {/* ID Card → superadmin + officeadmin */}
+          {can.viewCard && (
           <Link
             href={`/hr/listing/${employee.id}/card`}
             onClick={close}
@@ -601,6 +528,7 @@ function AdminActionMenu({
             <span className="text-teal-400"><CardIcon /></span>
             ID Card
           </Link>
+          )}
 
           {/* Edit → super admin only */}
           {isSuperAdmin && (
@@ -627,7 +555,7 @@ function AdminActionMenu({
           )}
 
           {/* Active or legacy (no posting) → release */}
-          {postingStatus !== "pending" && (
+          {can.releaseAndApprove && postingStatus !== "pending" && (
             <button
               type="button"
               onClick={() => { onRelease(employee); close(); }}
@@ -639,7 +567,7 @@ function AdminActionMenu({
           )}
 
           {/* Pending posting → approve */}
-          {postingStatus === "pending" && currentPostingId && (
+          {can.releaseAndApprove && postingStatus === "pending" && currentPostingId && (
             <button
               type="button"
               onClick={() => { onApprove(employee); close(); }}
@@ -650,16 +578,19 @@ function AdminActionMenu({
             </button>
           )}
 
-          {/* Assign role → super admin only */}
-          {isSuperAdmin && (
-            <button
-              type="button"
-              onClick={() => { onAssignRole(employee); close(); }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+          {/* Assign role → the Roles screen, opened on this person. Superadmin
+              grants any role; an office admin the branch payroll roles (D160).
+              It used to be a modal over a route that wrote one role and
+              dropped the rest (D122). */}
+          {can.assignRoles && (
+            <Link
+              href={`/hr/listing/roles?q=${employee.id}`}
+              onClick={close}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
             >
               <span className="text-slate-400"><RoleIcon /></span>
               Assign Role
-            </button>
+            </Link>
           )}
 
           {/* Reset password → super admin only */}
@@ -712,15 +643,16 @@ function PostingBadge({ postingStatus }: { postingStatus: "pending" | "active" |
 
 export default function EmployeeTable({
   employees,
-  role,
-  myOfficeId,
+  can,
+  unscoped,
   orgPosts,
   wings,
   offices,
 }: {
-  employees: Employee[];
-  role: string;
-  myOfficeId: number | null;
+  employees: RosterRow[];
+  can: Can;
+  /** Not superadmin and no office on record — sees nobody, and is told why. */
+  unscoped: boolean;
   orgPosts: OrgPostFlat[];
   wings: OrgRoot[];
   offices: OfficeOption[];
@@ -730,14 +662,13 @@ export default function EmployeeTable({
   const [wing, setWing]       = useState("");
   const [stat, setStat]       = useState("");
 
-  const [releaseTarget,    setReleaseTarget]    = useState<Employee | null>(null);
-  const [approveTarget,    setApproveTarget]    = useState<Employee | null>(null);
-  const [assignRoleTarget, setAssignRoleTarget] = useState<Employee | null>(null);
-  const [resetPwTarget,    setResetPwTarget]    = useState<Employee | null>(null);
+  const [releaseTarget,    setReleaseTarget]    = useState<RosterRow | null>(null);
+  const [approveTarget,    setApproveTarget]    = useState<RosterRow | null>(null);
+  const [resetPwTarget,    setResetPwTarget]    = useState<RosterRow | null>(null);
 
-  const isSuperAdmin = role === "superadmin";
+  const isSuperAdmin = can.superadminActions;
 
-  const OFFICES = [...new Set(employees.map((e) => e.current_job.office_bn).filter(Boolean))];
+  const OFFICES = [...new Set(employees.map((e) => e.officeBn).filter(Boolean))];
   const OFFICE_OPTIONS: FilterSelectOption[] = OFFICES.map((o) => ({
     label: o, value: o, className: "font-bn-serif",
   }));
@@ -771,7 +702,7 @@ export default function EmployeeTable({
   const filtered = employees.filter((e) => {
     const q = search.toLowerCase();
     const matchSearch = !q || e.id.includes(q) || e.name.bn.includes(q) || e.name.en.toLowerCase().includes(q);
-    const matchOffice = !office || e.current_job.office_bn === office;
+    const matchOffice = !office || e.officeBn === office;
     const matchWing   = !wing   || (e.wing ?? "").trim() === wing;
     const matchStat   = !stat   || e.status === stat;
     return matchSearch && matchOffice && matchWing && matchStat;
@@ -793,12 +724,6 @@ export default function EmployeeTable({
         <ApproveModal
           employee={approveTarget}
           onClose={() => setApproveTarget(null)}
-        />
-      )}
-      {assignRoleTarget && (
-        <AssignRoleModal
-          employee={assignRoleTarget}
-          onClose={() => setAssignRoleTarget(null)}
         />
       )}
       {resetPwTarget && (
@@ -831,7 +756,7 @@ export default function EmployeeTable({
         {/* Filters */}
         <div className="flex gap-3 mb-4">
           <FilterSearch value={search} onChange={setSearch} placeholder="Search by ID or name…" className="flex-1" />
-          {isSuperAdmin && (
+          {can.pickOffice && (
             <FilterSelect
               value={office}
               onChange={setOffice}
@@ -892,28 +817,27 @@ export default function EmployeeTable({
                       </div>
                       <p className="text-sm text-slate-500 mt-0.5 font-bn-serif">
                         {emp.wing
-                          ? `${emp.current_job.designation_bn} — ${emp.wing}`
-                          : emp.current_job.designation_bn || "—"}
+                          ? `${emp.designationBn} — ${emp.wing}`
+                          : emp.designationBn || "—"}
                       </p>
-                      <p className="text-sm text-slate-400 mt-0.5 font-bn-serif">{emp.current_job.office_bn || "—"}</p>
+                      <p className="text-sm text-slate-400 mt-0.5 font-bn-serif">{emp.officeBn || "—"}</p>
                     </td>
                     <td className="px-4 py-4 align-top">
                       <StatusPill status={emp.status} />
                     </td>
                     <td className="px-4 py-4 align-top">
-                      {IS_ADMIN(role) ? (
+                      {can.viewResume ? (
                         <AdminActionMenu
                           employee={emp}
-                          role={role}
+                          can={can}
                           onRelease={setReleaseTarget}
                           onApprove={setApproveTarget}
-                          onAssignRole={setAssignRoleTarget}
                           onResetPassword={setResetPwTarget}
                         />
                       ) : (
-                        <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 cursor-pointer">
-                          Profile
-                        </button>
+                        // A directory viewer has nothing to do to a colleague's
+                        // row. This used to be a "Profile" button that did nothing.
+                        <span className="text-xs text-slate-300">—</span>
                       )}
                     </td>
                   </tr>
@@ -921,7 +845,9 @@ export default function EmployeeTable({
               ) : (
                 <tr>
                   <td colSpan={4} className="text-center text-slate-400 text-sm py-16">
-                    No employees match your filters.
+                    {unscoped
+                      ? "Your account has no office on record, so there is no roster to show. Ask HR to record your posting."
+                      : "No employees match your filters."}
                   </td>
                 </tr>
               )}

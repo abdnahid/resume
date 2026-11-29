@@ -1,6 +1,5 @@
-import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getHrAccess, canViewResume } from "@/lib/hr-access";
 import { getEmployeeRecord } from "@/lib/db";
 import GovHeader from "@/components/GovHeader";
 import DocumentTitle from "@/components/DocumentTitle";
@@ -27,10 +26,12 @@ export default async function EmployeeResumePage({
 }) {
   const { id } = await params;
 
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
-  const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "superadmin" && role !== "officeadmin") redirect("/hr/listing");
+  // Superadmin: anyone. Office admin and office head: their own office only —
+  // an office admin could once open any resume in the institute. Anybody: their
+  // own (D160).
+  const access = await getHrAccess();
+  if (!access) redirect("/login");
+  if (!(await canViewResume(access, id))) redirect("/hr/listing");
 
   const record = await getEmployeeRecord(id).catch(() => null);
   if (!record) notFound();
@@ -70,7 +71,7 @@ export default async function EmployeeResumePage({
           <PublicationSection rows={record.publications} />
           <AwardSection rows={record.awards} />
         </div>
-        <Signatures />
+        <Signatures employeeSignatureSrc={record.signature_url} />
         <PageFoot page={3} total={3} />
       </Sheet>
     </main>
