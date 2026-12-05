@@ -48,6 +48,7 @@ earlier one. Settled decisions graduate to `docs/BUILD-PLAN.md` as D-numbers.
 |---|---|
 | `docs/sessions/testing-fees-and-parameters.md` | The test parameter catalogue (Phase G), the fee model over it, lab routing, and the sample-blinding layer. Started 2026-09-03 from `utils/textile-parameter-list.xlsx`; Session 5 (2026-09-08) imports the Chemical Wing's two files and takes the catalogue to 4,767 parameters; Session 6 the same day apportions the urgent fee to the wing's published totals and builds the `/labs` module over the lot; Session 7 corrects the premise — parameters are universal, not head office's — and adds the office coverage form; Session 8 finds one article split across two wings' sub-products and folds them back together; Session 9 (2026-09-09) fixes the single-sub-product picker and records Barishal's first real coverage entries; Session 10 records the mixed physical/chemical routing scenario; **Session 11 rebuilds the model on the client's answers — capability per office with a manner, the 109,802-cell routing map replaced by an optional preference**; Session 12 settles the fee convention from the files' own merges; Session 13 imports the physical sheet, giving Ceramic Tiles its 9 mixed tests; Session 14 (Windows) makes the lab registry editable and groups the coverage form by discipline; Session 15 fixes the destination-name collision that had every box labelled for the wrong bench; **Session 16 lets the field officer choose among capable offices, which completes the routing model end to end; Session 17 moves the database to Neon after Prisma Postgres locked the account out, restoring from a Studio CSV export.** |
 | `docs/sessions/workflow-desks-and-office-heads.md` | Files moving inside BSTI, end to end: the `/workflow` board and organogram placement, the `office_head` role, then the whole CM inspection flow — correction rounds, the inspection plan and office order, sampling and sealing, the two reports, and the letters that follow approval. Started 2026-09-05, covering work begun 2026-09-02 with step 8a; Session 2 runs to 2026-09-07; Session 3 (2026-09-10) makes a person able to hold several roles, amending D57; Session 4 (2026-09-13) splits the applicant's letter one per destination, demands the testing fee with it, and gives the wing head and the One Stop counter a way to read the letters addressed to them — which turned up an office id living in a column keyed to `Lab`; **Session 5 the same day builds the re-seating screen D124 asked for, after a wrong desk was found by signing in as its holder.** |
+| `docs/sessions/hr-access-payroll-roles-and-storage.md` | HR access per office and the payroll approval chain (D160), the S3 document store (D161), profile photo and signature (D162). Session 1 (2026-11-26 to 29) closes the roster leak and delegates role assignment. **Paused before D160 step 3** (approval states) at the client's word. D162 is built but **not yet tested live**, and the shared-bucket question is open. **Start here when resuming HR.** |
 
 Two rules from the spec that carry real weight:
 
@@ -444,8 +445,9 @@ build once.
 npm run dev            # dev server (:3000, or :3001 if taken)
 npm run build          # prisma generate && next build
 npx tsc --noEmit       # typecheck — fast, run it before declaring done
-npx prisma db push     # apply schema.prisma to the database
-npx prisma generate    # regenerate the client — always pair it with db push
+npm run db:migration -- <name>  # write a migration's SQL — read it, then:
+npm run db:deploy      # apply pending migrations + regenerate the client (never db push — see Database)
+npm run storage:check  # prove the S3 bucket end to end (D161)
 
 npm run seed:bds       # BDS store catalogue — 6 divisions, 55 standards
 npm run seed:size-types # SKU size types and their units — 12 types, 43 units
