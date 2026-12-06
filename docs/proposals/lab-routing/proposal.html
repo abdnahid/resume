@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab Routing Proposal</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+:root {
+  --ink: #1f2937; --muted: #6b7280; --faint: #9ca3af; --line: #d1d5db; --soft: #f3f4f6; --paper: #ffffff;
+  --chem: #0f766e; --chem-l: #ccfbf1; --phys: #c2410c; --phys-l: #ffedd5;
+  --cm: #6d28d9; --cm-l: #ede9fe; --sys: #1d4ed8; --sys-l: #dbeafe;
+  --good: #15803d; --good-l: #dcfce7; --bad: #b91c1c; --bad-l: #fee2e2; --warn: #a16207; --warn-l: #fef9c3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #e5e7eb; }
+body { font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif; color: var(--ink); font-size: 11px; line-height: 1.4; }
+.page { width: 297mm; height: 210mm; background: var(--paper); margin: 0 auto 8mm; padding: 11mm 13mm 9mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+@media print { body { background: none; } .page { margin: 0; } }
+.hdr { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 5px; margin-bottom: 9px; }
+.hdr .no { font-size: 11px; font-weight: 700; color: var(--paper); background: var(--ink); padding: 2px 7px; border-radius: 3px; }
+.hdr h1 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+.hdr .sub { margin-left: auto; color: var(--muted); font-size: 10.5px; }
+.foot { position: absolute; left: 13mm; right: 13mm; bottom: 4.5mm; display: flex; justify-content: space-between; color: var(--faint); font-size: 8.5px; border-top: 1px solid var(--soft); padding-top: 2px; }
+.lede { font-size: 12.5px; color: #374151; margin: 0 0 8px; max-width: 1000px; }
+.row { display: flex; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fff; }
+.card h3 { margin: 0 0 4px; font-size: 12px; }
+.tag { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 10px; letter-spacing: .3px; text-transform: uppercase; }
+.t-bind { background: var(--sys-l); color: var(--sys); } .t-flex { background: var(--cm-l); color: var(--cm); } .t-mix { background: var(--warn-l); color: var(--warn); }
+ul.tight { margin: 2px 0 0; padding-left: 15px; } ul.tight li { margin: 1px 0; }
+.pro li::marker { content: "＋ "; color: var(--good); font-weight: 700; }
+.con li::marker { content: "－ "; color: var(--bad); font-weight: 700; }
+table.grid { border-collapse: collapse; font-size: 10px; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 3px 6px; text-align: center; }
+table.grid th { background: var(--soft); font-weight: 700; }
+table.grid td.l, table.grid th.l { text-align: left; }
+.chip { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 17px; padding: 0 4px; border-radius: 4px; font-size: 9.5px; font-weight: 700; margin: 1px; border: 1.5px solid; }
+.chip.chem { background: var(--chem); color: #fff; border-color: var(--chem); }
+.chip.phys { background: var(--phys); color: #fff; border-color: var(--phys); }
+.chip.chem.o { background: #fff; color: var(--chem); border-style: dashed; }
+.chip.phys.o { background: #fff; color: var(--phys); border-style: dashed; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 9.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.note { font-size: 9.5px; color: var(--muted); }
+.big { font-size: 26px; font-weight: 800; line-height: 1; }
+.dest { border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px 4px; background: #fff; min-width: 70px; }
+.dest .dn { font-size: 9.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+.dest .dn em { font-style: normal; color: var(--muted); font-weight: 400; }
+.dest.own { border-color: var(--ink); border-width: 1.5px; }
+.strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.metric { display: flex; gap: 10px; font-size: 9.5px; color: var(--muted); margin-top: 3px; }
+.metric b { color: var(--ink); }
+.score { display: grid; grid-template-columns: auto 64px; gap: 2px 8px; font-size: 9.5px; align-items: center; }
+.dots { display: flex; gap: 2px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line); }
+.dots i.on { background: var(--ink); border-color: var(--ink); }
+.callout { border-left: 4px solid var(--cm); background: var(--cm-l); padding: 6px 10px; border-radius: 0 6px 6px 0; font-size: 11px; }
+.callout.sys { border-color: var(--sys); background: var(--sys-l); }
+.callout.warn { border-color: var(--warn); background: var(--warn-l); }
+.callout.good { border-color: var(--good); background: var(--good-l); }
+.cover { background: #111827; color: #fff; justify-content: space-between; }
+.cover h1 { font-size: 40px; margin: 0; letter-spacing: -0.8px; line-height: 1.1; }
+.cover .k { color: #9ca3af; font-size: 13px; }
+svg text { font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+.heat td.s1 { background: #fee2e2; } .heat td.s2 { background: #fef3c7; } .heat td.s3 { background: #f3f4f6; } .heat td.s4 { background: #d9f99d; } .heat td.s5 { background: #86efac; }
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script>
+/* ================================================================
+   MODEL — everything on every page is computed from this.
+   Office names and lab presence are BSTI's real network (Dec 2026).
+   The demo product, its parameters, capabilities, distances and
+   backlogs are ILLUSTRATIVE.
+   ================================================================ */
+
+const TOTAL_PAGES_PLACEHOLDER = "__N__";
+
+// Offices: [name, lat, lon, chemistry bench, physical bench]
+const OFFICES = [
+  ["Dhaka", 23.78, 90.40, 1, 1], ["Chittagong", 22.36, 91.80, 1, 1], ["Rajshahi", 24.37, 88.60, 1, 1],
+  ["Khulna", 22.82, 89.55, 1, 1], ["Sylhet", 24.90, 91.87, 1, 1], ["Barishal", 22.70, 90.37, 1, 1],
+  ["Rangpur", 25.75, 89.25, 1, 1], ["Faridpur", 23.60, 89.84, 1, 1], ["Mymensingh", 24.75, 90.40, 1, 0],
+  ["Cumilla", 23.46, 91.18, 1, 0], ["Cox's Bazar", 21.45, 92.00, 1, 0],
+  ["Pabna", 24.00, 89.24, 0, 0], ["Kushtia", 23.90, 89.12, 0, 0], ["Bogura", 24.85, 89.37, 0, 0],
+  ["Gazipur", 24.00, 90.42, 0, 0], ["Patuakhali", 22.36, 90.33, 0, 0], ["Gopalganj", 23.01, 89.83, 0, 0],
+  ["Dinajpur", 25.63, 88.64, 0, 0], ["Noakhali", 22.87, 91.10, 0, 0], ["Narsingdi", 23.92, 90.72, 0, 0],
+  ["Jessore", 23.17, 89.21, 0, 0], ["Narayanganj", 23.62, 90.50, 0, 0], ["DMI", 23.70, 90.36, 0, 0],
+];
+const OFF = Object.fromEntries(OFFICES.map(o => [o[0], { name: o[0], lat: o[1], lon: o[2], chem: !!o[3], phys: !!o[4] }]));
+
+// Demo product — 12 parameters. H = tested on that office's own bench, O = that office outsources it.
+const PARAMS = [
+  { c: "C1", n: "Moisture content",     d: "chem", cap: { Rajshahi: "H", Rangpur: "H", Khulna: "H", Dhaka: "H" } },
+  { c: "C2", n: "pH value",             d: "chem", cap: { Rajshahi: "H", Rangpur: "H", Khulna: "H", Dhaka: "H", Faridpur: "H" } },
+  { c: "C3", n: "Ash content",          d: "chem", cap: { Rajshahi: "H", Khulna: "H", Dhaka: "H" } },
+  { c: "C4", n: "Lead (Pb)",            d: "chem", cap: { Rangpur: "H", Khulna: "H", Dhaka: "H" } },
+  { c: "C5", n: "Total fat",            d: "chem", cap: { Rangpur: "H", Dhaka: "H", Chittagong: "H" } },
+  { c: "C6", n: "Aflatoxin",            d: "chem", cap: { Rajshahi: "O", Dhaka: "H" } },
+  { c: "C7", n: "Pesticide residue",    d: "chem", cap: { Rangpur: "O", Chittagong: "O" } },
+  { c: "P1", n: "Dimensions",           d: "phys", cap: { Rajshahi: "H", Rangpur: "H", Khulna: "H", Dhaka: "H", Faridpur: "H" } },
+  { c: "P2", n: "Mass per unit area",   d: "phys", cap: { Rajshahi: "H", Khulna: "H", Dhaka: "H" } },
+  { c: "P3", n: "Tensile strength",     d: "phys", cap: { Rangpur: "H", Khulna: "H", Dhaka: "H" } },
+  { c: "P4", n: "Bursting strength",    d: "phys", cap: { Rajshahi: "O", Dhaka: "H" } },
+  { c: "P5", n: "Abrasion resistance",  d: "phys", cap: { Khulna: "O", Chittagong: "O" } },
+];
+const CAP_OFFICES = ["Rajshahi", "Rangpur", "Khulna", "Dhaka", "Faridpur", "Chittagong"];
+
+// Approximate road distances (km), illustrative.
+const KM = {
+  Rajshahi: { Rajshahi: 0, Rangpur: 200, Khulna: 270, Dhaka: 255, Faridpur: 230, Chittagong: 510 },
+  Pabna:    { Rajshahi: 110, Rangpur: 230, Khulna: 190, Dhaka: 160, Faridpur: 135, Chittagong: 420 },
+};
+// Illustrative current backlog (days until a new sample would be started).
+const BACKLOG = { Rajshahi: 12, Rangpur: 35, Khulna: 8, Dhaka: 20, Faridpur: 10, Chittagong: 15 };
+const CAP_KM = 300;
+
+// Zones for option 6 (illustrative grouping).
+const ZONES = {
+  "North-West": ["Rajshahi", "Rangpur", "Bogura", "Dinajpur", "Pabna"],
+  "South-West": ["Khulna", "Jessore", "Kushtia", "Faridpur", "Gopalganj", "Barishal", "Patuakhali"],
+  "Central":    ["Dhaka", "Gazipur", "Narayanganj", "Narsingdi", "Mymensingh"],
+  "East":       ["Chittagong", "Cox's Bazar", "Cumilla", "Noakhali", "Sylhet"],
+};
+const zoneOf = o => Object.keys(ZONES).find(z => ZONES[z].includes(o));
+
+// Published referral table for option 3 (illustrative): ordered lists per discipline.
+const TABLE = {
+  Rajshahi: { chem: ["Rajshahi", "Rangpur", "Dhaka", "Chittagong"], phys: ["Rajshahi", "Rangpur", "Khulna", "Dhaka", "Chittagong"] },
+  Pabna:    { chem: ["Rajshahi", "Dhaka", "Rangpur", "Chittagong"], phys: ["Rajshahi", "Dhaka", "Khulna", "Chittagong"] },
+};
+
+const SCEN = [
+  { id: "S1", office: "Rajshahi", wish: "Dhaka", title: "Factory under Rajshahi", line: "Rajshahi has both benches. The applicant asks for Dhaka anyway — \"our agent is there\"." },
+  { id: "S2", office: "Pabna",    wish: "Dhaka", title: "Factory under Pabna",    line: "Pabna has no laboratory. Rajshahi is nearest, but the applicant prefers Dhaka." },
+];
+
+/* ---------------- resolvers ---------------- */
+const km = (s, o) => KM[s.office][o] ?? 9999;
+const capable = p => Object.entries(p.cap).map(([o, m]) => ({ o, m }));
+const byNear = s => (a, b) => km(s, a.o) - km(s, b.o) || (a.m === "H" ? -1 : 1);
+
+function nearest(s, p, pool) {
+  const c = capable(p).filter(x => !pool || pool.includes(x.o)).sort(byNear(s));
+  return c[0] || null;
+}
+function opt1(s) { return Object.fromEntries(PARAMS.map(p => [p.c, nearest(s, p)])); }
+
+function opt2(s) {
+  const out = {}; const rest = [];
+  for (const p of PARAMS) { if (p.cap[s.office]) out[p.c] = { o: s.office, m: p.cap[s.office] }; else rest.push(p); }
+  const cand = p => { const c = capable(p).filter(x => km(s, x.o) <= CAP_KM); return c.length ? c : capable(p); };
+  const pool = [...new Set(rest.flatMap(p => cand(p).map(x => x.o)))];
+  let best = null;
+  for (let mask = 1; mask < (1 << pool.length); mask++) {
+    const set = pool.filter((_, i) => mask & (1 << i));
+    if (!rest.every(p => cand(p).some(x => set.includes(x.o)))) continue;
+    const cost = [set.length, set.reduce((a, o) => a + km(s, o), 0)];
+    if (!best || cost[0] < best.cost[0] || (cost[0] === best.cost[0] && cost[1] < best.cost[1])) best = { set, cost };
+  }
+  for (const p of rest) out[p.c] = nearest(s, { cap: Object.fromEntries(cand(p).map(x => [x.o, x.m])) }, best.set);
+  return out;
+}
+function opt3(s) {
+  return Object.fromEntries(PARAMS.map(p => {
+    const o = TABLE[s.office][p.d].find(o => p.cap[o]);
+    return [p.c, o ? { o, m: p.cap[o] } : nearest(s, p)];
+  }));
+}
+function wish(s) {
+  return Object.fromEntries(PARAMS.map(p => [p.c, p.cap[s.wish] ? { o: s.wish, m: p.cap[s.wish] } : nearest(s, p)]));
+}
+function opt6(s) {
+  const z = ZONES[zoneOf(s.office)];
+  return Object.fromEntries(PARAMS.map(p => [p.c, nearest(s, p, z) || nearest(s, p)]));
+}
+function opt8(s) {
+  return Object.fromEntries(PARAMS.map(p => {
+    if (p.cap[s.office]) return [p.c, { o: s.office, m: p.cap[s.office] }];
+    let c = capable(p).filter(x => km(s, x.o) <= CAP_KM); if (!c.length) c = capable(p);
+    c.sort((a, b) => BACKLOG[a.o] - BACKLOG[b.o] || km(s, a.o) - km(s, b.o));
+    return [p.c, c[0]];
+  }));
+}
+
+function summary(s, r) {
+  const groups = [];
+  for (const p of PARAMS) {
+    const a = r[p.c]; let g = groups.find(g => g.o === a.o);
+    if (!g) groups.push(g = { o: a.o, items: [] });
+    g.items.push({ p, m: a.m });
+  }
+  groups.sort((a, b) => km(s, a.o) - km(s, b.o));
+  const away = groups.filter(g => g.o !== s.office);
+  return { groups, dests: groups.length, km: away.reduce((t, g) => t + km(s, g.o), 0),
+           outsourced: PARAMS.filter(p => r[p.c].m === "O").length,
+           wishTests: PARAMS.filter(p => r[p.c].o === s.wish).length,
+           wishPossible: PARAMS.filter(p => p.cap[s.wish]).length };
+}
+
+/* ---------------- drawing helpers ---------------- */
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const chip = (p, m) => `<span class="chip ${p.d}${m === "O" ? " o" : ""}">${p.c}</span>`;
+const dots = n => `<span class="dots">${[1,2,3,4,5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+
+function proj(o, W, H) {
+  const lon0 = 87.95, lon1 = 92.75, lat0 = 20.65, lat1 = 26.7;
+  return [ (o.lon - lon0) / (lon1 - lon0) * W, (lat1 - o.lat) / (lat1 - lat0) * H ];
+}
+
+// Rough outline of Bangladesh (lon, lat) — schematic only.
+const OUTLINE = [[88.43,26.63],[88.95,26.25],[89.35,26.0],[89.85,25.95],[89.83,25.3],[90.4,25.18],[91.2,25.2],[92.0,25.15],[92.45,24.85],[92.2,24.25],[91.85,24.15],[91.4,24.1],[91.15,23.6],[91.4,23.05],[91.62,22.95],[91.95,23.55],[92.3,23.7],[92.35,23.3],[92.6,22.0],[92.65,21.3],[92.3,20.75],[92.0,21.2],[91.85,22.2],[91.5,22.6],[91.1,22.75],[90.6,22.2],[90.2,21.85],[89.85,21.85],[89.1,21.65],[89.05,22.2],[88.95,22.9],[88.8,23.25],[88.6,23.65],[88.7,24.25],[88.1,24.55],[88.15,24.95],[88.45,25.2],[88.08,25.5],[88.1,25.9],[88.25,26.3]];
+const LABEL = { Rajshahi: "above", Pabna: "below", Faridpur: "below", Kushtia: "below-left", Narayanganj: "below", Gazipur: "above", DMI: "none", Cumilla: "right", Narsingdi: "right" };
+// Schematic network map. opts: {W,H, from, routes:[{o, items}], labels:'all'|'labs'|list, showBenches}
+function mapSVG(opt) {
+  const W = opt.W, H = opt.H, s = opt.scale || 1;
+  const P = n => proj(OFF[n], W, H);
+  let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah${opt.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${5*s}" markerHeight="${5*s}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#f9fafb" stroke="#e5e7eb"/><path d="${OUTLINE.map(([lo, la], i) => { const [x, y] = proj({ lon: lo, lat: la }, W, H); return (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }).join(" ")} Z" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>`;
+  // routes first (under nodes)
+  for (const r of (opt.routes || [])) {
+    if (r.o === opt.from) continue;
+    const [x1, y1] = P(opt.from), [x2, y2] = P(r.o);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, sh = 11 * s;
+    const ex = x2 - dx / len * sh, ey = y2 - dy / len * sh, sx = x1 + dx / len * 8 * s, sy = y1 + dy / len * 8 * s;
+    const mx = (sx + ex) / 2 - dy * 0.12, my = (sy + ey) / 2 + dx * 0.12;
+    g += `<path d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${r.color || "#374151"}" stroke-width="${1.6*s}" ${r.dash ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#ah${opt.id})"/>`;
+    if (r.km != null) g += `<text x="${mx}" y="${my - 3}" font-size="${8*s}" fill="#374151" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f9fafb" stroke-width="${2.5*s}">${r.km} km</text>`;
+  }
+  for (const o of OFFICES) {
+    const n = o[0], [x, y] = P(n), O = OFF[n];
+    const isFrom = n === opt.from, dest = (opt.routes || []).some(r => r.o === n);
+    const lab = O.chem || O.phys;
+    const rr = (isFrom || dest ? 6.5 : lab ? 4.5 : 2.6) * s;
+    if (opt.showBenches && lab) {
+      if (O.chem) g += `<rect x="${x - 9*s}" y="${y - 3.5*s}" width="${7*s}" height="${7*s}" rx="1.5" fill="#0f766e"/>`;
+      if (O.phys) g += `<rect x="${x + 2*s}" y="${y - 3.5*s}" width="${7*s}" height="${7*s}" rx="1.5" fill="#c2410c"/>`;
+    } else {
+      g += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${isFrom ? "#111827" : dest ? "#fff" : lab ? "#9ca3af" : "#d1d5db"}" stroke="${isFrom || dest ? "#111827" : "none"}" stroke-width="${1.5*s}"/>`;
+    }
+    const show = opt.labels === "all" || (opt.labels === "labs" && lab) || isFrom || dest || (Array.isArray(opt.labels) && opt.labels.includes(n));
+    if (show) {
+      const pos = LABEL[n] || (["Cox's Bazar", "Chittagong", "Sylhet", "Noakhali"].includes(n) ? "left" : "right");
+      const fw = isFrom || dest ? 700 : 400, off = (opt.showBenches ? 11 : 9) * s;
+      const [lx, ly, anc] = pos === "above" ? [x, y - off + 1*s, "middle"] : pos === "below" ? [x, y + off + 6*s, "middle"]
+        : pos === "below-left" ? [x - 4*s, y + off + 5*s, "end"] : pos === "left" ? [x - off, y + 3*s, "end"] : [x + off, y + 3*s, "start"];
+      if (pos !== "none") g += `<text x="${lx}" y="${ly}" font-size="${8.5*s}" font-weight="${fw}" fill="${lab || isFrom || dest ? "#111827" : "#9ca3af"}" text-anchor="${anc}" paint-order="stroke" stroke="#f9fafb" stroke-width="${2.5*s}">${esc(n)}</text>`;
+    }
+  }
+  return g + `</svg>`;
+}
+
+function strip(s, r, opts = {}) {
+  const sm = summary(s, r);
+  return `<div class="strip">${sm.groups.map(g => `<div class="dest${g.o === s.office ? " own" : ""}">
+      <div class="dn">${esc(g.o)}<em>${g.o === s.office ? "own office" : km(s, g.o) + " km"}</em></div>
+      <div>${g.items.map(i => chip(i.p, i.m)).join("")}</div></div>`).join("")}</div>
+    <div class="metric"><span><b>${sm.dests}</b> sample sets</span><span><b>${sm.km}</b> km shipped</span>
+    <span>Dhaka wish: <b>${sm.wishTests}/${sm.wishPossible}</b> tests</span>${opts.extra || ""}</div>`;
+}
+
+function routesFor(s, r) {
+  const sm = summary(s, r);
+  return sm.groups.map(g => ({ o: g.o, km: km(s, g.o) }));
+}
+
+// Swimlane: who decides and when.
+const LANES = ["Applicant", "Field officer", "CM office head", "System (rule)", "Testing wing"];
+const STAGES = ["① Application", "② Inspection & sampling", "③ Sampling report approved", "④ Samples dispatched"];
+function swim(cells, h = 150) {
+  const W = 1020, lw = 110, cw = (W - lw) / 4, rh = (h - 22) / LANES.length;
+  const col = { d: ["#111827", "#fff"], a: ["#6d28d9", "#fff"], i: ["#e5e7eb", "#374151"], r: ["#1d4ed8", "#fff"], x: ["#fee2e2", "#b91c1c"] };
+  let g = `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  STAGES.forEach((st, i) => {
+    g += `<rect x="${lw + i * cw}" y="0" width="${cw - 3}" height="18" rx="3" fill="#f3f4f6"/><text x="${lw + i * cw + 8}" y="13" font-size="10" font-weight="700" fill="#374151">${st}</text>`;
+    if (i) g += `<line x1="${lw + i * cw - 1.5}" y1="20" x2="${lw + i * cw - 1.5}" y2="${h}" stroke="#e5e7eb" stroke-dasharray="3 3"/>`;
+  });
+  LANES.forEach((ln, j) => {
+    const y = 22 + j * rh;
+    g += `<text x="0" y="${y + rh / 2 + 3.5}" font-size="10" font-weight="700" fill="#374151">${ln}</text><line x1="0" y1="${y + rh}" x2="${W}" y2="${y + rh}" stroke="#f3f4f6"/>`;
+  });
+  for (const c of cells) {
+    const [lane, stage, text, kind = "d", span = 1] = c;
+    const x = lw + stage * cw + 3, y = 22 + lane * rh + 3, w = cw * span - 9, hh = rh - 6;
+    const [bg, fg] = col[kind];
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${bg}"/><text x="${x + 7}" y="${y + hh / 2 + 3.5}" font-size="9.5" font-weight="${kind === "i" ? 400 : 700}" fill="${fg}">${esc(text)}</text>`;
+  }
+  return g + `</svg>`;
+}
+const SWIM_LEGEND = `<div class="legend"><span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="#111827"/></svg>decides the destination</span>
+<span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="#1d4ed8"/></svg>system computes it</span>
+<span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="#6d28d9"/></svg>requests / approves an exception</span>
+<span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="#e5e7eb"/></svg>informed / carries out</span>
+<span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="#fee2e2"/></svg>has no say</span></div>`;
+
+const CRIT = ["Resists favouritism", "Client convenience", "Predictable & transparent", "Fewer sample sets", "Uses lab capacity well", "Easy to build now"];
+
+const OPTIONS = [
+  { n: 1, name: "Nearest capable office, per test", kind: "bind", who: "System",
+    idea: "For every parameter the system picks the nearest office that covers it. Nobody chooses. The result is binding.",
+    run: opt1,
+    swim: [[0,0,"applies — no choice","x"],[3,1,"computes nearest office for each test","r",2],[1,1,"records the sub-product found","i"],[1,3,"seals & sends as computed","i"],[4,3,"receives","i"],[2,2,"approves report — routing frozen","i"]],
+    pros: ["No human discretion — the strongest answer to favouritism", "Same inputs always give the same answer; easy to audit", "Simple to explain to an applicant"],
+    cons: ["Optimises each test alone, so one package can be split across many offices (S2: 4 sample sets)", "Ignores workload — the nearest lab can be the busiest", "Needs an agreed distance table, kept current"],
+    score: [5,2,5,2,2,4] },
+  { n: 2, name: "Fewest sample sets, then nearest", kind: "bind", who: "System",
+    idea: "Tests the applicant's own office covers stay there. The rest go to the smallest set of offices that covers them, within a 300 km cap; ties go to the shorter distance.",
+    run: opt2,
+    swim: [[0,0,"applies — no choice","x"],[3,1,"own office first, then fewest extra destinations","r",2],[1,1,"records the sub-product found","i"],[1,3,"seals & sends as computed","i"],[4,3,"receives","i"],[2,2,"approves report — routing frozen","i"]],
+    pros: ["No human discretion", "Fewer boxes, fewer seals, fewer couriers, fewer letters", "Keeps work at the applicant's own office whenever it can do it"],
+    cons: ["Harder to explain than \"nearest\" — needs a published rule", "Without the cap it would happily send a box 400+ km to save one set", "Still blind to workload"],
+    score: [5,3,4,4,2,3] },
+  { n: 3, name: "Published referral table", kind: "bind", who: "Higher authority",
+    idea: "Each office has an approved, ordered list of referral offices per discipline (\"Pabna → Rajshahi, then Dhaka, then …\"). The first capable office on the list is used. Reviewed once a year.",
+    run: opt3,
+    swim: [[0,0,"applies — no choice","x"],[3,1,"looks up the approved table","r",2],[1,1,"records the sub-product found","i"],[1,3,"seals & sends as listed","i"],[4,0,"agrees the table yearly with authority","i"],[2,2,"approves report — routing frozen","i"]],
+    pros: ["Administrative judgement is written down once, in the open, and approved", "Can reflect what distance cannot: roads, ferries, couriers, lab reputation", "Binding and auditable"],
+    cons: ["A table nobody maintains goes stale when a lab gains or loses a test", "Someone must draft 23 lists × 2 disciplines and get them approved", "Still no room for a genuine client reason"],
+    score: [4,2,5,3,3,4] },
+  { n: 4, name: "Field officer chooses", kind: "flex", who: "Field officer",
+    idea: "At sampling, the field officer picks, for each test, any office that covers it. This is how the system works today (D116); a stored preference only breaks ties.",
+    run: wish, runNote: "shown: the officer accepts the applicant's wish",
+    swim: [[0,1,"asks the officer informally","i"],[1,1,"picks any capable office","d"],[3,1,"offers only capable offices","i"],[2,2,"approves report — routing frozen","i"],[1,3,"seals & sends","i"],[4,3,"receives","i"]],
+    pros: ["Fully flexible — any real-world reason can be met on the spot", "Already built and working", "No tables to maintain"],
+    cons: ["One person's unrecorded choice — exactly the favouritism risk the Physical Wing raises", "Same factory may be routed differently by different officers", "No reason is captured, so nothing can be reviewed later"],
+    score: [1,4,1,3,2,5] },
+  { n: 5, name: "Applicant chooses at application", kind: "flex", who: "Applicant",
+    idea: "On the application form the applicant chooses a preferred testing office from those that can test the product. The choice is binding on BSTI. The field officer only carries it out.",
+    run: wish,
+    swim: [[0,0,"chooses a testing office","d"],[3,0,"lists capable offices","i"],[1,1,"carries out the choice","i"],[2,2,"approves report — routing frozen","i"],[1,3,"seals & sends","i"],[4,3,"receives","i"]],
+    pros: ["Meets the CM Wing's need directly", "Removes the officer from the decision entirely", "Recorded on the application, so it is visible"],
+    cons: ["Dhaka and Chittagong would fill up; regional labs sit idle", "Choice is made before the sub-product is known, so it may not fit what is found", "Applicant can still be steered by someone informally"],
+    score: [3,5,4,3,1,4] },
+  { n: 6, name: "Zones — free choice inside your zone", kind: "mix", who: "Applicant, within limits",
+    idea: "Offices are grouped into four zones. Inside its own zone the applicant may use any capable office; leaving the zone is allowed only where the zone has no capable office.",
+    run: opt6, runNote: "the Dhaka wish is refused: Dhaka is outside the North-West zone",
+    swim: [[0,0,"chooses within zone","d"],[3,0,"lists in-zone offices only","r"],[1,1,"carries out the choice","i"],[3,1,"falls back outside zone if needed","r"],[2,2,"approves report — routing frozen","i"],[4,3,"receives","i"]],
+    pros: ["Some freedom for the client without opening the whole country", "Spreads load within each zone", "Zones are easy to publish and understand"],
+    cons: ["Zone borders cut across real distances — Pabna → Dhaka (160 km) is refused while Pabna → Rangpur (230 km) is allowed", "Choosing the zones is itself a contested decision", "Does not answer the CM Wing's example at all"],
+    score: [4,3,4,3,3,3] },
+  { n: 7, name: "Rule by default, exception by approval", kind: "mix", who: "System; exceptions approved",
+    idea: "The system fixes a default (option 2 or 3). The applicant may ask in writing for another capable office, giving a reason from a fixed list. The testing wing's director approves or refuses. The field officer has no say. Every exception is logged and reported.",
+    run: opt2, alt: wish,
+    swim: [[0,0,"may request another office + reason","a"],[3,1,"computes the default","r"],[4,1,"director approves / refuses","a"],[1,1,"no say","x"],[2,2,"approves report — routing frozen","i"],[1,3,"seals & sends","i"]],
+    pros: ["Binding by default — answers the Physical Wing", "A route for genuine client reasons — answers the CM Wing", "Every deviation has a name, a reason and an approver on record"],
+    cons: ["Adds one approval step; it must be quick or applicants wait", "Approvers need clear grounds, or it becomes option 4 with paperwork", "More to build than options 1–5"],
+    score: [4,4,4,4,3,3] },
+  { n: 8, name: "Workload balancing", kind: "bind", who: "System",
+    idea: "Own office first. Everything else goes to the capable office, within 300 km, that can start soonest (shortest backlog). Nobody chooses; the system reads each lab's queue.",
+    run: opt8, runNote: "backlog used: Khulna 8, Faridpur 10, Rajshahi 12, Chittagong 15, Dhaka 20, Rangpur 35 days",
+    swim: [[0,0,"applies — no choice","x"],[4,1,"keeps its queue up to date","i"],[3,1,"picks the soonest capable office","r",2],[1,1,"records the sub-product found","i"],[2,2,"approves report — routing frozen","i"],[1,3,"seals & sends","i"]],
+    pros: ["Fastest results on average; busy labs get relief", "No human discretion", "Rewards labs that keep their queue moving"],
+    cons: ["Destination changes from week to week — hard for an applicant to plan", "Depends on honest, current backlog data that does not exist yet", "Can still split a package across many offices"],
+    score: [5,2,3,2,5,2] },
+];
+
+/* ---------------- pages ---------------- */
+const pages = [];
+let pageNo = 0;
+function page(no, title, sub, body, cls = "") {
+  pageNo++;
+  pages.push(`<section class="page ${cls}">${title ? `<div class="hdr"><span class="no">${no}</span><h1>${title}</h1><span class="sub">${sub || ""}</span></div>` : ""}${body}
+  <div class="foot"><span>BSTI e-Services · Lab routing proposal · for discussion</span><span>${pageNo} / ${TOTAL_PAGES_PLACEHOLDER}</span></div></section>`);
+}
+
+/* 1 — cover */
+pageNo++;
+pages.push(`<section class="page cover">
+  <div class="k">BANGLADESH STANDARDS AND TESTING INSTITUTION · BSTI e-SERVICES</div>
+  <div style="display:flex;gap:40px;align-items:center">
+    <div style="flex:1">
+      <div class="k" style="margin-bottom:10px">PROPOSAL FOR DECISION</div>
+      <h1>Where should each test be done?</h1>
+      <div style="font-size:18px;color:#d1d5db;margin-top:10px">Eight ways to decide which BSTI office tests a sample,<br>compared on one product and two factories.</div>
+      <div style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="tag" style="background:#134e4a;color:#99f6e4">Chemical Testing Wing</span>
+        <span class="tag" style="background:#7c2d12;color:#fed7aa">Physical Testing Wing</span>
+        <span class="tag" style="background:#4c1d95;color:#ddd6fe">Certification Marks Wing</span>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:6px">${mapSVG({ id: "cv", W: 360, H: 450, scale: 1.1, from: "Pabna", routes: [{ o: "Rajshahi", km: 110 }, { o: "Dhaka", km: 160, dash: 1, color: "#6d28d9" }], labels: "labs", showBenches: true })}</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;color:#9ca3af;font-size:11px">
+    <span>Prepared for the higher authority · December 2026</span>
+    <span>The demo product, its tests, lab capabilities, distances and backlogs are illustrative. Office names and which offices have laboratories are real.</span>
+  </div>
+</section>`);
+
+/* 2 — the disagreement */
+page("1", "The disagreement", "three positions, one question", `
+<p class="lede">An application is filed at the BSTI office that covers the factory. Its samples must be tested somewhere. Most products need tests that the applicant's own office cannot run, so samples often travel. The wings disagree on <b>who decides where they go</b>.</p>
+<svg width="1020" height="330" viewBox="0 0 1020 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+  <rect x="380" y="115" width="280" height="100" rx="50" fill="#111827"/>
+  <text x="520" y="155" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">Who picks the testing office</text>
+  <text x="520" y="177" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">for each parameter?</text>
+  <text x="520" y="199" fill="#9ca3af" font-size="10.5" text-anchor="middle">rule · field officer · applicant · approver</text>
+
+  <rect x="0" y="10" width="330" height="140" rx="10" fill="#dbeafe"/>
+  <text x="16" y="36" font-size="13" font-weight="800" fill="#1d4ed8">A · FIX IT BY RULE</text>
+  <text x="16" y="58" font-size="11" fill="#1f2937">The office an application is filed at decides,</text>
+  <text x="16" y="74" font-size="11" fill="#1f2937">through a fixed rule: the nearest capable office.</text>
+  <text x="16" y="90" font-size="11" fill="#1f2937">The applicant is bound to send samples there.</text>
+  <text x="16" y="118" font-size="10.5" fill="#1d4ed8" font-style="italic">"A Pabna application goes to the closest</text>
+  <text x="16" y="133" font-size="10.5" fill="#1d4ed8" font-style="italic">capable office — and that is final."</text>
+  <path d="M330,90 L378,140" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+
+  <rect x="710" y="10" width="330" height="140" rx="10" fill="#ede9fe"/>
+  <text x="726" y="36" font-size="13" font-weight="800" fill="#6d28d9">B · KEEP IT FLEXIBLE  (CM Wing)</text>
+  <text x="726" y="58" font-size="11" fill="#1f2937">Clients often find Dhaka, Chittagong or Khulna</text>
+  <text x="726" y="74" font-size="11" fill="#1f2937">more convenient than a capable nearer office.</text>
+  <text x="726" y="90" font-size="11" fill="#1f2937">The field officer should be able to pick.</text>
+  <text x="726" y="118" font-size="10.5" fill="#6d28d9" font-style="italic">"Rajshahi can test it, but the client</text>
+  <text x="726" y="133" font-size="10.5" fill="#6d28d9" font-style="italic">would rather send it to Dhaka."</text>
+  <path d="M710,90 L662,140" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+
+  <rect x="355" y="245" width="330" height="80" rx="10" fill="#ffedd5"/>
+  <text x="371" y="270" font-size="13" font-weight="800" fill="#c2410c">C · NO OFFICER DISCRETION  (Physical Wing)</text>
+  <text x="371" y="290" font-size="11" fill="#1f2937">A field officer choosing the lab invites favouritism.</text>
+  <text x="371" y="306" font-size="11" fill="#1f2937">The officer should have no right to pick an office.</text>
+  <path d="M520,245 L520,218" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+</svg>
+<div class="row" style="margin-top:6px">
+  <div class="callout sys" style="flex:1"><b>Where they agree.</b> A sample must go to an office that can actually run the test. Results must be trustworthy. The applicant pays the same national fee wherever the test is run.</div>
+  <div class="callout warn" style="flex:1"><b>Where they differ.</b> Whether a person may choose, which person, at what stage, and whether the reason is recorded. The eight designs that follow are different answers to these questions.</div>
+</div>
+<div class="row" style="margin-top:14px">
+  ${[["How this proposal works", "Eight designs, each tested on the same demo product of 12 parameters, for two real situations: a factory under an office with laboratories (Rajshahi), and one under an office without (Pabna)."],
+     ["What is measured", "Where each of the 12 tests ends up, how many separate sample sets must be sealed and sent, how far they travel, and whether the applicant's wish is met."],
+     ["What is asked of you", "Choose a design, or a combination of designs, and answer six questions that apply whichever design is chosen (page 17). Page 19 offers one combination for consideration."]].map(([h, t], i) => `<div class="card" style="flex:1;display:flex;gap:10px"><span class="big" style="color:#d1d5db">${i + 1}</span><div><h3>${h}</h3>${t}</div></div>`).join("")}
+</div>`);
+
+/* 3 — the network */
+const chemN = OFFICES.filter(o => o[3]).length, physN = OFFICES.filter(o => o[4]).length, noneN = OFFICES.filter(o => !o[3] && !o[4]).length;
+page("2", "The laboratory network today", "where a bench exists", `
+<div class="row" style="align-items:flex-start">
+  <div>${mapSVG({ id: "net", W: 440, H: 560, scale: 1.2, labels: "all", showBenches: true })}</div>
+  <div class="col" style="flex:1">
+    <div class="row">
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--chem)">${chemN}</div>offices with a<br>chemistry bench</div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--phys)">${physN}</div>offices with a<br>physical bench</div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--muted)">${noneN}</div>offices with<br>no laboratory</div>
+    </div>
+    <div class="legend"><span><svg width="10" height="10"><rect width="10" height="10" rx="2" fill="#0f766e"/></svg>chemistry bench</span><span><svg width="10" height="10"><rect width="10" height="10" rx="2" fill="#c2410c"/></svg>physical bench</span><span><svg width="8" height="8"><circle cx="4" cy="4" r="3" fill="#d1d5db"/></svg>office with no laboratory</span></div>
+    <div class="card"><h3>What follows from the map</h3>
+      <ul class="tight">
+        <li><b>For 12 offices every sample travels.</b> They have no bench, so the question below arises on every application they handle.</li>
+        <li><b>3 offices have chemistry but no physical bench</b> (Mymensingh, Cumilla, Cox's Bazar), so a product needing both kinds of test is split.</li>
+        <li><b>Having a bench is not being able to run a test.</b> Each office declares, test by test, what it runs itself and what it sends to an accredited outside laboratory. Without a declaration, the test must go to another BSTI office.</li>
+        <li>Positions are approximate and schematic, not a survey map.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Three ways an office can cover a test</h3>
+      <svg width="560" height="96" viewBox="0 0 560 96" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="6" width="176" height="84" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+        <rect x="12" y="18" width="34" height="20" rx="4" fill="#0f766e"/><text x="29" y="32" font-size="10" fill="#fff" font-weight="700" text-anchor="middle">C1</text>
+        <text x="54" y="32" font-size="11" font-weight="700">Own bench</text>
+        <text x="12" y="56" font-size="9.5" fill="#374151">The office tests it itself.</text><text x="12" y="70" font-size="9.5" fill="#374151">Its own officers sign.</text>
+        <rect x="192" y="6" width="176" height="84" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+        <rect x="204" y="18" width="34" height="20" rx="4" fill="#fff" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3 2"/><text x="221" y="32" font-size="10" fill="#0f766e" font-weight="700" text-anchor="middle">C6</text>
+        <text x="246" y="32" font-size="11" font-weight="700">Outsourced</text>
+        <text x="204" y="56" font-size="9.5" fill="#374151">The office stays responsible,</text><text x="204" y="70" font-size="9.5" fill="#374151">sends it to an accredited outside lab,</text><text x="204" y="84" font-size="9.5" fill="#374151">enters and signs the result.</text>
+        <rect x="384" y="6" width="176" height="84" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+        <text x="396" y="32" font-size="11" font-weight="700">Not covered → travels</text>
+        <text x="396" y="56" font-size="9.5" fill="#374151">The sample goes to another</text><text x="396" y="70" font-size="9.5" fill="#374151">BSTI office that covers it.</text><text x="396" y="84" font-size="9.5" fill="#6d28d9" font-weight="700">This is where the dispute is.</text>
+      </svg>
+    </div>
+  </div>
+</div>`);
+
+/* 4 — demo product */
+const capRows = PARAMS.map(p => `<tr><td>${chip(p, "H")}</td><td class="l">${p.n}</td>${CAP_OFFICES.map(o => {
+  const m = p.cap[o]; return `<td>${m ? `<span class="chip ${p.d}${m === "O" ? " o" : ""}">${m === "H" ? "bench" : "out"}</span>` : ""}</td>`; }).join("")}
+  <td class="l note">${({C1:"own office",C2:"own office",C3:"own office",C4:"several nearby",C5:"several nearby",C6:"outsourced by own office",C7:"outsourced by nearest office",P1:"own office",P2:"own office",P3:"several nearby",P4:"outsourced by own office",P5:"outsourced by nearest office"})[p.c]}</td></tr>`).join("");
+page("3", "The demo product — 12 parameters", "who can cover what", `
+<p class="lede">One product, as the field officer might find it: <b>7 chemical and 5 physical</b> parameters. The table records, for each test, which offices cover it and how. Measured from a <b>Rajshahi</b> factory, the pattern is the one under discussion.</p>
+<div class="row" style="align-items:flex-start">
+  <table class="grid">
+    <tr><th>Code</th><th class="l">Parameter (illustrative)</th>${CAP_OFFICES.map(o => `<th>${o}</th>`).join("")}<th class="l">From Rajshahi</th></tr>
+    <tr><td colspan="9" class="l" style="background:var(--chem-l);font-weight:700;color:var(--chem)">Chemical — 7</td></tr>
+    ${capRows.split("</tr>").slice(0, 7).join("</tr>")}</tr>
+    <tr><td colspan="9" class="l" style="background:var(--phys-l);font-weight:700;color:var(--phys)">Physical — 5</td></tr>
+    ${capRows.split("</tr>").slice(7, 12).join("</tr>")}</tr>
+  </table>
+  <div class="col" style="width:290px">
+    <div class="card"><h3>Reading the table</h3>
+      <div class="legend" style="flex-direction:column;align-items:flex-start;gap:4px">
+        <span><span class="chip chem">bench</span> tested on that office's own bench</span>
+        <span><span class="chip chem o">out</span> that office covers it by outsourcing</span>
+        <span>blank — that office does not cover it</span>
+      </div></div>
+    <div class="card"><h3>Distances used (approx. road km)</h3>
+      <table class="grid" style="width:100%">
+        <tr><th class="l">to</th><th>from Rajshahi</th><th>from Pabna</th></tr>
+        ${CAP_OFFICES.map(o => `<tr><td class="l">${o}</td><td>${KM.Rajshahi[o] || "—"}</td><td>${KM.Pabna[o]}</td></tr>`).join("")}
+      </table></div>
+    <div class="callout warn">Only C1–C3 and P1–P2 have one obvious home. For the other <b>7 of 12</b>, there is a real choice, and that is where the designs differ.</div>
+  </div>
+</div>`);
+
+/* 5 — scenarios */
+page("4", "Two factories, one wish", "the scenarios every option is tested on", `
+<div class="row">
+${SCEN.map(s => `<div class="card" style="flex:1">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="font-size:15px">${s.id} · ${s.title}</h3><span class="tag t-flex">applicant wishes: ${s.wish}</span></div>
+  <p style="margin:2px 0 6px">${s.line}</p>
+  <div class="row"><div>${mapSVG({ id: "sc" + s.id, W: 330, H: 410, scale: 1.2, from: s.office, routes: [{ o: s.wish, km: km(s, s.wish), dash: 1, color: "#6d28d9" }], labels: CAP_OFFICES })}</div>
+  <div class="col" style="flex:1">
+    <div><b>Own office can cover</b><div>${PARAMS.filter(p => p.cap[s.office]).map(p => chip(p, p.cap[s.office])).join("") || '<span class="note">nothing — no laboratory</span>'}</div></div>
+    <div><b>Must travel</b><div>${PARAMS.filter(p => !p.cap[s.office]).map(p => chip(p, "H")).join("")}</div></div>
+    <div><b>${s.wish} could take</b><div>${PARAMS.filter(p => p.cap[s.wish]).map(p => chip(p, p.cap[s.wish])).join("")}</div><div class="note">${PARAMS.filter(p => !p.cap[s.wish]).map(p => p.c).join(", ")} cannot go to ${s.wish} under any design.</div></div>
+  </div></div>
+</div>`).join("")}
+</div>
+<div class="callout" style="margin-top:8px">For each design, the following pages show <b>who decides</b> (a swimlane across the four stages of a file) and <b>where all 12 tests end up</b> in both scenarios. Two figures are counted each time: the number of separate <b>sample sets</b> to seal and ship (one per destination), and the <b>km</b> they travel.</div>`);
+
+/* 6 — options at a glance */
+page("5", "Eight designs at a glance", "who decides, and is it binding", `
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+${OPTIONS.map(o => `<div class="card" style="min-height:178px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="big" style="font-size:22px">${o.n}</span><span class="tag ${o.kind === "bind" ? "t-bind" : o.kind === "flex" ? "t-flex" : "t-mix"}">${o.kind === "bind" ? "binding" : o.kind === "flex" ? "flexible" : "hybrid"}</span></div>
+  <h3 style="margin-top:3px">${o.name}</h3>
+  <div class="note" style="margin-bottom:4px">Decides: <b style="color:var(--ink)">${o.who}</b></div>
+  <div style="font-size:10px">${o.idea}</div></div>`).join("")}
+</div>
+<div class="legend" style="margin-top:8px"><span class="tag t-bind">binding</span> no person chooses · <span class="tag t-flex">flexible</span> a person chooses freely · <span class="tag t-mix">hybrid</span> limited or governed choice. Option 4 is how the system works today.</div>`);
+
+/* 7..14 — one page per option */
+for (const o of OPTIONS) {
+  const outs = SCEN.map(s => {
+    const r = o.run(s);
+    let extra = "";
+    let altBlock = "";
+    if (o.alt) {
+      const ra = o.alt(s);
+      altBlock = `<div style="margin-top:5px;padding-top:4px;border-top:1px dashed var(--line)"><div class="note" style="color:var(--cm);font-weight:700">If the ${s.wish} request is approved:</div>${strip(s, ra)}</div>`;
+    }
+    return `<div class="card" style="flex:1;padding:6px 8px">
+      <div style="display:flex;justify-content:space-between"><b>${s.id} · ${s.title}</b><span class="note">${o.alt ? "default" : o.runNote || ""}</span></div>
+      <div class="row" style="gap:8px;margin-top:3px">
+        <div>${mapSVG({ id: "o" + o.n + s.id, W: 180, H: 225, scale: 0.85, from: s.office, routes: routesFor(s, r), labels: [] })}</div>
+        <div style="flex:1">${strip(s, r)}${altBlock}</div>
+      </div></div>`;
+  }).join("");
+  page(`Option ${o.n}`, o.name, `<span class="tag ${o.kind === "bind" ? "t-bind" : o.kind === "flex" ? "t-flex" : "t-mix"}">${o.kind === "bind" ? "binding" : o.kind === "flex" ? "flexible" : "hybrid"}</span> &nbsp;decides: <b>${o.who}</b>`, `
+  <p class="lede" style="margin-bottom:4px">${o.idea}</p>
+  ${swim(o.swim, 142)}
+  ${SWIM_LEGEND}
+  <div class="row" style="margin-top:6px">${outs}</div>
+  <div class="row" style="margin-top:6px">
+    <div class="card" style="flex:1"><h3 style="color:var(--good)">Strengths</h3><ul class="tight pro">${o.pros.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="flex:1"><h3 style="color:var(--bad)">Risks</h3><ul class="tight con">${o.cons.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="width:230px"><h3>Assessment</h3><div class="score">${CRIT.map((c, i) => `<span>${c}</span>${dots(o.score[i])}`).join("")}</div></div>
+  </div>`);
+}
+
+/* 15 — outcome comparison */
+const outRow = o => SCEN.map(s => {
+  const sm = summary(s, o.run(s));
+  const alt = o.alt ? summary(s, o.alt(s)) : null;
+  return `<td><b>${sm.dests}</b>${alt ? ` <span class="note">(${alt.dests})</span>` : ""}</td><td>${sm.km}${alt ? ` <span class="note">(${alt.km})</span>` : ""}</td><td>${sm.wishTests}/${sm.wishPossible}${alt ? ` <span class="note">(${alt.wishTests})</span>` : ""}</td>
+    <td class="l" style="font-size:9px">${sm.groups.map(g => `${g.o}&nbsp;${g.items.length}`).join(" · ")}</td>`;
+}).join("");
+page("6", "The outcomes side by side", "same product, same two factories", `
+<table class="grid" style="width:100%">
+  <tr><th rowspan="2" class="l">Design</th><th rowspan="2">Decides</th><th colspan="4" style="background:#e5e7eb">S1 · Rajshahi factory</th><th colspan="4" style="background:#e5e7eb">S2 · Pabna factory</th></tr>
+  <tr>${["sets", "km", "Dhaka wish", "tests per office"].map(h => `<th>${h}</th>`).join("").repeat(2)}</tr>
+  ${OPTIONS.map(o => `<tr><td class="l"><b>${o.n}</b> ${o.name}</td><td class="l note">${o.who}</td>${outRow(o)}</tr>`).join("")}
+</table>
+<div class="note" style="margin-top:4px">Figures in brackets for option 7 are the outcome if the applicant's exception request is approved. <i>Sets</i> = separate sealed sample sets, one per destination office. <i>km</i> = total distance travelled by the sets that leave the own office.</div>
+<div class="row" style="margin-top:10px">
+  <div class="callout sys" style="flex:1"><b>The rules disagree only on the 7 tests with a real choice.</b> C1–C3 and P1–P2 stay at Rajshahi in every binding design. C7 and P5 can only ever go to one or two offices.</div>
+  <div class="callout" style="flex:1"><b>Wishes and rules collide most for a no-lab office.</b> In S2, the Dhaka wish moves 10 of 12 tests. A rule sends them to Rajshahi, Rangpur and Khulna.</div>
+  <div class="callout warn" style="flex:1"><b>"Nearest" is not the same as "fewest sets".</b> For Pabna, option 1 sends 4 sets and option 2 sends 3. Each set means its own seals, box, courier and letter.</div>
+</div>`);
+
+/* 16 — scorecard heat */
+page("7", "Assessment", "1 = weak · 5 = strong — a judgement for discussion, not a measurement", `
+<table class="grid heat" style="width:100%;font-size:11px">
+  <tr><th class="l">Design</th>${CRIT.map(c => `<th>${c}</th>`).join("")}<th>Total</th><th class="l">Best answers…</th></tr>
+  ${OPTIONS.map(o => `<tr><td class="l"><b>${o.n}</b> ${o.name}</td>${o.score.map(v => `<td class="s${v}"><b>${v}</b></td>`).join("")}<td><b>${o.score.reduce((a, b) => a + b, 0)}</b></td>
+  <td class="l note">${({1:"Physical Wing",2:"Physical Wing; logistics",3:"Fixed-rule position",4:"CM Wing (today)",5:"CM Wing",6:"partly both",7:"all three positions",8:"turnaround"})[o.n]}</td></tr>`).join("")}
+</table>
+<div class="row" style="margin-top:10px;align-items:flex-start">
+  <svg width="620" height="298" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="10" width="460" height="200" fill="#f9fafb" stroke="#e5e7eb"/>
+    <line x1="270" y1="10" x2="270" y2="210" stroke="#e5e7eb"/><line x1="40" y1="110" x2="500" y2="110" stroke="#e5e7eb"/>
+    <text x="270" y="236" font-size="10.5" text-anchor="middle" fill="#374151" font-weight="700">Client convenience →</text>
+    <text x="14" y="110" font-size="10.5" text-anchor="middle" fill="#374151" font-weight="700" transform="rotate(-90 14 110)">Resists favouritism →</text>
+    <text x="490" y="24" font-size="9.5" text-anchor="end" fill="#15803d" font-weight="700">the target corner</text>
+    ${OPTIONS.map((o, i) => { const x = 40 + (o.score[1] - 0.5) / 5 * 460 + (i % 2 ? 9 : -9), y = 210 - (o.score[0] - 0.5) / 5 * 200 + (i % 3 - 1) * 6;
+      return `<circle cx="${x}" cy="${y}" r="12" fill="${o.kind === "bind" ? "#1d4ed8" : o.kind === "flex" ? "#6d28d9" : "#a16207"}"/><text x="${x}" y="${y + 4}" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">${o.n}</text>`; }).join("")}
+  </svg>
+  <div class="col" style="flex:1">
+    <div class="callout"><b>The trade-off in one picture.</b> Designs that resist favouritism (top) usually give the client less say (left). Option 7 is the only one close to the top-right corner. It gets there by letting a choice happen only through a recorded, approved request.</div>
+    <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#1d4ed8"/></svg>binding</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#6d28d9"/></svg>flexible</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#a16207"/></svg>hybrid</span></div>
+    <div class="note">The scores are the author's assessment, offered for the authority to adjust. The outcome figures on the previous page are computed and are not a matter of opinion.</div>
+  </div>
+</div>`);
+
+/* 17 — cross-cutting decisions */
+page("8", "Questions every design must answer", "decide these whichever option is chosen", `
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <div class="card"><h3>Q1 · A BSTI bench elsewhere, or outsourcing at home?</h3>
+    <svg width="480" height="120" viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="40" width="96" height="40" rx="6" fill="#111827"/><text x="48" y="64" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Rajshahi</text>
+      <rect x="110" y="48" width="34" height="22" rx="4" fill="#fff" stroke="#0f766e" stroke-dasharray="3 2" stroke-width="1.5"/><text x="127" y="63" font-size="10" fill="#0f766e" font-weight="700" text-anchor="middle">C6</text>
+      <path d="M150,52 L250,20" stroke="#374151" stroke-width="1.6"/><path d="M150,66 L250,98" stroke="#374151" stroke-width="1.6"/>
+      <rect x="252" y="4" width="226" height="34" rx="6" fill="#f3f4f6"/><text x="262" y="19" font-size="10" font-weight="700">(a) Outsource at Rajshahi</text><text x="262" y="32" font-size="9.5" fill="#6b7280">no travel; outside lab's report, BSTI signs</text>
+      <rect x="252" y="82" width="226" height="34" rx="6" fill="#f3f4f6"/><text x="262" y="97" font-size="10" font-weight="700">(b) Send to Dhaka's own bench, 255 km</text><text x="262" y="110" font-size="9.5" fill="#6b7280">BSTI tests it; travel, slower</text>
+    </svg>
+    <div class="note">The demo uses (a). Choosing (b) changes C6 and P4 in every option.</div></div>
+  <div class="card"><h3>Q2 · When is the destination fixed?</h3>
+    <svg width="480" height="120" viewBox="0 0 480 120" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="60" x2="470" y2="60" stroke="#d1d5db" stroke-width="4"/>
+      ${[["Application",20,"product known"],["Sampling",170,"variant found → tests known"],["Report approved",320,"routing frozen today"],["Dispatch",455,"too late to change"]].map(([t, x, n], i) =>
+        `<circle cx="${x}" cy="60" r="8" fill="${i === 2 ? "#1d4ed8" : "#111827"}"/><text x="${x}" y="40" font-size="10" font-weight="700" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${t}</text><text x="${x}" y="86" font-size="9" fill="#6b7280" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${n}</text>`).join("")}
+    </svg>
+    <div class="note">The exact tests are known only once the field officer records the variant found. A choice made at application can only be a <i>preference</i>.</div></div>
+  <div class="card"><h3>Q3 · Who pays when the applicant asks for a farther office?</h3>
+    <ul class="tight"><li><b>The test fee does not change.</b> It is one national price per parameter.</li><li>The <b>extra courier and handling cost</b> could fall on the applicant who asked for it, or be absorbed by BSTI.</li><li>The answer also affects whether "convenience" requests stay rare.</li></ul></div>
+  <div class="card"><h3>Q4 · How is "near" measured, and is there a limit?</h3>
+    <ul class="tight"><li>Road km from a published table, maintained by head office? Or travel time?</li><li><b>Is there a cap</b> (300 km in the demo) beyond which a test never travels when a nearer option exists?</li></ul></div>
+  <div class="card"><h3>Q5 · May one discipline's tests be split across two offices?</h3>
+    <div class="row" style="align-items:center"><div style="flex:1"><ul class="tight"><li><b>Split:</b> each test goes where it is best done. More sets, more letters.</li><li><b>Keep together:</b> all chemical tests go to one office that covers them all, even if a nearer office covers some.</li></ul></div>
+    <div><div class="dest" style="margin-bottom:3px"><div class="dn">Rangpur</div><span class="chip chem">C4</span><span class="chip chem">C5</span><span class="chip chem o">C7</span></div><div class="note" style="text-align:center">or</div><div class="dest"><div class="dn">Dhaka</div><span class="chip chem">C4</span><span class="chip chem">C5</span></div></div></div></div>
+  <div class="card"><h3>Q6 · What happens when the chosen office cannot take the work?</h3>
+    <ul class="tight"><li>A bench breaks down or a backlog builds <b>after</b> routing is frozen.</li><li>Who may re-route an already sealed sample: the receiving wing director, the sending office head, or nobody (the sample waits)?</li><li>The re-route should be logged like any exception.</li></ul></div></div>
+</div>`);
+
+/* 18 — anti-favouritism safeguards */
+page("9", "Safeguards against favouritism", "apply to any design that lets a person choose", `
+<svg width="1020" height="230" viewBox="0 0 1020 230" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  ${[["Request", "applicant, in writing", "#6d28d9"], ["Reason code", "from a fixed list", "#6d28d9"], ["Check", "office covers every test asked", "#1d4ed8"], ["Approve", "testing wing director", "#111827"], ["Log", "who, what, why, when", "#15803d"], ["Report", "monthly, per office & officer", "#15803d"]].map(([t, s, c], i) => {
+    const x = 4 + i * 169;
+    return `<rect x="${x}" y="20" width="150" height="74" rx="10" fill="${c}"/><text x="${x + 75}" y="52" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">${t}</text><text x="${x + 75}" y="72" fill="#fff" font-size="9.5" text-anchor="middle">${s}</text>${i < 5 ? `<path d="M${x + 152},57 L${x + 170},57" stroke="#374151" stroke-width="2" marker-end="url(#a9)"/>` : ""}`; }).join("")}
+  <text x="6" y="128" font-size="12" font-weight="800">Reason codes (suggested)</text>
+  ${["Applicant's testing agent or office is located there", "Earlier batch of this product tested there (continuity)", "Courier / transport route is not available to the default office", "Default office has declared a backlog or a bench out of service", "Other — written justification required, reviewed monthly"].map((t, i) => `<rect x="6" y="${138 + i * 18}" width="12" height="12" rx="2" fill="#ede9fe" stroke="#6d28d9"/><text x="24" y="${148 + i * 18}" font-size="10.5">${t}</text>`).join("")}
+  <text x="560" y="128" font-size="12" font-weight="800">What the monthly report would show</text>
+  ${[["Pabna", 3, 41], ["Rajshahi", 1, 52], ["Bogura", 6, 18], ["Kushtia", 0, 22]].map(([o, e, n], i) => `<text x="560" y="${152 + i * 20}" font-size="10">${o}</text><rect x="640" y="${142 + i * 20}" width="${n * 4}" height="12" fill="#e5e7eb"/><rect x="640" y="${142 + i * 20}" width="${e * 4}" height="12" fill="#6d28d9"/><text x="${648 + n * 4}" y="${152 + i * 20}" font-size="9.5" fill="#6b7280">${e} exception${e === 1 ? "" : "s"} / ${n} applications${e / n > 0.25 ? " ⚠ review" : ""}</text>`).join("")}
+  <text x="560" y="230" font-size="9" fill="#9ca3af">illustrative figures</text>
+</svg>
+<div class="row" style="margin-top:6px">
+  <div class="callout good" style="flex:1"><b>Already in place: the lab does not know whose sample it is.</b> Samples reach the bench under a lab code, without the company's name. Favouritism at the bench is already guarded against. The remaining risk is in <i>where the sample is sent</i>.</div>
+  <div class="callout sys" style="flex:1"><b>The approver must not be the person who benefits from the choice.</b> The field officer meets the applicant, so the safeguard places the approval with the testing wing that receives the work.</div>
+  <div class="callout warn" style="flex:1"><b>A safeguard nobody reads is not one.</b> The monthly report goes to the authority. A high exception rate at one office, or for one officer, is a flag to look into, not proof of wrongdoing.</div>
+</div>`);
+
+/* 19 — suggested combination */
+page("10", "A combination for consideration", "option 2 as the default, option 7 for exceptions, option 8 later", `
+<svg width="1020" height="300" viewBox="0 0 1020 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect x="0" y="110" width="140" height="64" rx="10" fill="#111827"/><text x="70" y="138" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Field officer records</text><text x="70" y="156" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">the variant found</text>
+  <path d="M142,142 L188,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/>
+  <rect x="190" y="104" width="190" height="76" rx="10" fill="#1d4ed8"/><text x="285" y="130" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">System computes default</text><text x="285" y="148" fill="#fff" font-size="10" text-anchor="middle">own office first, then fewest</text><text x="285" y="162" fill="#fff" font-size="10" text-anchor="middle">sets within 300 km (option 2)</text>
+  <path d="M382,142 L428,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/>
+  <path d="M470,110 L520,140 L470,170 L420,140 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.5" transform="translate(10,2)"/><text x="480" y="138" font-size="10" font-weight="700" text-anchor="middle">Exception</text><text x="480" y="151" font-size="10" font-weight="700" text-anchor="middle">requested?</text>
+  <path d="M532,142 L792,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="660" y="134" font-size="10" fill="#374151" text-anchor="middle" font-weight="700">no — the usual case</text>
+  <path d="M480,174 L480,226 L548,226" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="488" y="204" font-size="10" fill="#6d28d9" font-weight="700">yes</text>
+  <rect x="550" y="196" width="200" height="62" rx="10" fill="#6d28d9"/><text x="650" y="220" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">Wing director decides</text><text x="650" y="238" fill="#fff" font-size="10" text-anchor="middle">reason code · within N working days</text>
+  <path d="M752,226 L860,226 L860,180" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="800" y="218" font-size="10" fill="#374151" font-weight="700">approved / refused</text>
+  <rect x="794" y="104" width="200" height="76" rx="10" fill="#15803d"/><text x="894" y="132" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">Report approved</text><text x="894" y="150" fill="#fff" font-size="10" text-anchor="middle">destinations frozen; seals,</text><text x="894" y="164" fill="#fff" font-size="10" text-anchor="middle">letters and fee issued</text>
+  <rect x="190" y="10" width="560" height="56" rx="10" fill="#f3f4f6" stroke="#d1d5db" stroke-dasharray="4 3"/><text x="206" y="32" font-size="11" font-weight="800">Later, once labs keep their queues in the system (option 8)</text><text x="206" y="50" font-size="10" fill="#374151">the default may prefer a shorter backlog over a shorter distance when two offices are otherwise equal.</text>
+  <path d="M285,68 L285,102" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a10)"/>
+  <rect x="0" y="270" width="1010" height="26" rx="6" fill="#fee2e2"/><text x="12" y="287" font-size="10.5" fill="#b91c1c" font-weight="700">The field officer no longer picks the testing office. They record what they found; the rule or the approved exception decides.</text>
+</svg>
+<div class="row" style="margin-top:6px">
+  <div class="card" style="flex:1;border-top:4px solid var(--chem)"><h3>For the fixed-rule position</h3>A published, computed default, binding unless an approved exception overrides it.</div>
+  <div class="card" style="flex:1;border-top:4px solid var(--cm)"><h3>For the CM Wing</h3>A genuine client reason ("our agent is in Dhaka") has a formal route. It is decided within days, on the record.</div>
+  <div class="card" style="flex:1;border-top:4px solid var(--phys)"><h3>For the Physical Wing</h3>The field officer has no say. The approver sits in the testing wing, and every exception is reported.</div>
+</div>
+<div class="card" style="margin-top:8px"><h3>The Pabna file (S2) under this combination</h3>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1"><div class="note" style="font-weight:700;color:var(--sys)">Default — no request made</div>${strip(SCEN[1], opt2(SCEN[1]))}</div>
+    <div style="flex:1"><div class="note" style="font-weight:700;color:var(--cm)">Applicant asks for Dhaka, reason: "our testing agent is in Dhaka" — approved</div>${strip(SCEN[1], wish(SCEN[1]))}</div>
+  </div></div>
+<div class="note" style="margin-top:6px">This is offered as one reasonable combination, not as the only answer. Any of options 1, 2 or 3 can serve as the default under the same exception route.</div>`);
+
+/* 20 — implementation + decisions requested */
+page("11", "What it takes, and what we ask you to decide", "effort measured against the system as it stands today", `
+<div class="row" style="align-items:flex-start">
+  <table class="grid" style="width:560px">
+    <tr><th class="l">Design</th><th>Effort</th><th class="l">What changes in the system</th></tr>
+    ${[[1,"small","compute nearest from a distance table; remove the officer's picker"],[2,"medium","as 1, plus the fewest-sets search and the cap"],[3,"small","an approved table per office; screen to maintain it"],[4,"none","today's behaviour"],[5,"small","a preference field on the application form"],[6,"small","zone table; filter the destination list"],[7,"medium","default as 2 or 3, plus request → approve → log → report"],[8,"large","labs must keep live queues first; then a picker over them"]].map(([n, e, t]) => `<tr><td class="l"><b>${n}</b> ${OPTIONS[n - 1].name}</td><td><span class="tag" style="background:${({none:"#dcfce7",small:"#dcfce7",medium:"#fef9c3",large:"#fee2e2"})[e]};color:#374151">${e}</span></td><td class="l" style="font-size:9.5px">${t}</td></tr>`).join("")}
+  </table>
+  <div class="col" style="flex:1">
+    <div class="callout warn"><b>No design works until offices declare what they cover.</b> Every option chooses among the offices that say they cover a test. Today <b>11 of 4,779</b> parameters in the catalogue have any office declared, entered by 4 offices. Completing those declarations at <i>/labs/coverage</i> is the first step, whichever design is chosen.</div>
+    <div class="callout sys"><b>Already built, used by every option.</b> Each office declares, test by test, what it covers and how. Samples go only to an office that covers the test. Routing is frozen when the sampling report is approved. Samples reach the bench under a lab code.</div>
+    <div class="card"><h3>Decisions requested from the authority</h3>
+      ${["Which design, or combination, governs the destination of a sample", "Q1 — BSTI bench elsewhere before outsourcing at home, or the reverse", "Q2 — whether the applicant may state a preference at application", "Q3 — who bears the extra cost when the applicant asks for a farther office", "Q4 — how distance is measured, and the cap (if any)", "Q5 — whether one discipline's tests may be split across offices", "Q6 — who may re-route a sealed sample when the chosen office cannot take it", "If exceptions are allowed: the approver, the time limit, and the reason codes", "Zones or referral tables, if chosen: who drafts them and how often they are reviewed"].map((t, i) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><svg width="14" height="14" style="flex:none;margin-top:1px"><rect x="1" y="1" width="12" height="12" rx="2" fill="#fff" stroke="#374151" stroke-width="1.5"/></svg><span><b>${i + 1}.</b> ${t}</span></div>`).join("")}
+    </div>
+  </div>
+</div>`);
+
+document.getElementById("doc").innerHTML = pages.join("").replaceAll(TOTAL_PAGES_PLACEHOLDER, pageNo);
+window.__pages = pageNo;
+</script>
+</body>
+</html>

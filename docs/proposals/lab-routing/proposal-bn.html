@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ল্যাব রাউটিং প্রস্তাবনা</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+:root {
+  --ink: #1f2937; --muted: #6b7280; --faint: #9ca3af; --line: #d1d5db; --soft: #f3f4f6; --paper: #ffffff;
+  --chem: #0f766e; --chem-l: #ccfbf1; --phys: #c2410c; --phys-l: #ffedd5;
+  --cm: #6d28d9; --cm-l: #ede9fe; --sys: #1d4ed8; --sys-l: #dbeafe;
+  --good: #15803d; --good-l: #dcfce7; --bad: #b91c1c; --bad-l: #fee2e2; --warn: #a16207; --warn-l: #fef9c3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #e5e7eb; }
+body { font-family: "Noto Serif Bengali", serif; color: var(--ink); font-size: 11px; line-height: 1.5; }
+.page { width: 297mm; height: 210mm; background: var(--paper); margin: 0 auto 8mm; padding: 10mm 13mm 9mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+@media print { body { background: none; } .page { margin: 0; } }
+.hdr { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin-bottom: 8px; }
+.hdr .no { font-size: 11px; font-weight: 700; color: var(--paper); background: var(--ink); padding: 1px 8px; border-radius: 3px; }
+.hdr h1 { font-size: 20px; margin: 0; font-weight: 700; }
+.hdr .sub { margin-left: auto; color: var(--muted); font-size: 10.5px; }
+.foot { position: absolute; left: 13mm; right: 13mm; bottom: 4mm; display: flex; justify-content: space-between; color: var(--faint); font-size: 8.5px; border-top: 1px solid var(--soft); padding-top: 2px; }
+.lede { font-size: 12.5px; color: #374151; margin: 0 0 7px; max-width: 1010px; }
+.row { display: flex; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; background: #fff; }
+.card h3 { margin: 0 0 3px; font-size: 12.5px; }
+.tag { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 0 7px; border-radius: 10px; }
+.t-bind { background: var(--sys-l); color: var(--sys); } .t-flex { background: var(--cm-l); color: var(--cm); } .t-mix { background: var(--warn-l); color: var(--warn); }
+ul.tight { margin: 2px 0 0; padding-left: 15px; } ul.tight li { margin: 1px 0; }
+.pro li::marker { content: "＋ "; color: var(--good); font-weight: 700; }
+.con li::marker { content: "－ "; color: var(--bad); font-weight: 700; }
+table.grid { border-collapse: collapse; font-size: 10.5px; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 2px 6px; text-align: center; }
+table.grid th { background: var(--soft); font-weight: 700; }
+table.grid td.l, table.grid th.l { text-align: left; }
+.chip { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 19px; padding: 0 4px; border-radius: 4px; font-size: 10px; font-weight: 700; margin: 1px; border: 1.5px solid; line-height: 1; }
+.chip.chem { background: var(--chem); color: #fff; border-color: var(--chem); }
+.chip.phys { background: var(--phys); color: #fff; border-color: var(--phys); }
+.chip.chem.o { background: #fff; color: var(--chem); border-style: dashed; }
+.chip.phys.o { background: #fff; color: var(--phys); border-style: dashed; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 9.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.note { font-size: 9.5px; color: var(--muted); }
+.big { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.dest { border: 1px solid var(--line); border-radius: 5px; padding: 2px 5px 3px; background: #fff; min-width: 70px; }
+.dest .dn { font-size: 9.5px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
+.dest .dn em { font-style: normal; color: var(--muted); font-weight: 400; }
+.dest.own { border-color: var(--ink); border-width: 1.5px; }
+.strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.metric { display: flex; gap: 10px; font-size: 9.5px; color: var(--muted); margin-top: 2px; flex-wrap: wrap; }
+.metric b { color: var(--ink); }
+.score { display: grid; grid-template-columns: auto 64px; gap: 1px 8px; font-size: 9.5px; align-items: center; }
+.dots { display: flex; gap: 2px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line); }
+.dots i.on { background: var(--ink); border-color: var(--ink); }
+.callout { border-left: 4px solid var(--cm); background: var(--cm-l); padding: 5px 10px; border-radius: 0 6px 6px 0; font-size: 11px; }
+.callout.sys { border-color: var(--sys); background: var(--sys-l); }
+.callout.warn { border-color: var(--warn); background: var(--warn-l); }
+.callout.good { border-color: var(--good); background: var(--good-l); }
+.cover { background: #111827; color: #fff; justify-content: space-between; }
+.cover h1 { font-size: 40px; margin: 0; line-height: 1.3; }
+.cover .k { color: #9ca3af; font-size: 13px; }
+svg text { font-family: "Noto Serif Bengali", serif; }
+.heat td.s1 { background: #fee2e2; } .heat td.s2 { background: #fef3c7; } .heat td.s3 { background: #f3f4f6; } .heat td.s4 { background: #d9f99d; } .heat td.s5 { background: #86efac; }
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script>
+/* ================================================================
+   মডেল — প্রতিটি পৃষ্ঠার সব হিসাব এখান থেকে।
+   অফিসের নাম ও কোন অফিসে ল্যাব আছে — বাস্তব (ডিসেম্বর ২০২৬)।
+   ডেমো পণ্য, প্যারামিটার, সক্ষমতা, দূরত্ব ও ব্যাকলগ — কাল্পনিক।
+   ================================================================ */
+const TOTAL = "__N__";
+
+// অফিস: [নাম, অক্ষাংশ, দ্রাঘিমাংশ, কেমিক্যাল ল্যাব, ফিজিক্যাল ল্যাব]
+const OFFICES = [
+  ["ঢাকা", 23.78, 90.40, 1, 1], ["চট্টগ্রাম", 22.36, 91.80, 1, 1], ["রাজশাহী", 24.37, 88.60, 1, 1],
+  ["খুলনা", 22.82, 89.55, 1, 1], ["সিলেট", 24.90, 91.87, 1, 1], ["বরিশাল", 22.70, 90.37, 1, 1],
+  ["রংপুর", 25.75, 89.25, 1, 1], ["ফরিদপুর", 23.60, 89.84, 1, 1], ["ময়মনসিংহ", 24.75, 90.40, 1, 0],
+  ["কুমিল্লা", 23.46, 91.18, 1, 0], ["কক্সবাজার", 21.45, 92.00, 1, 0],
+  ["পাবনা", 24.00, 89.24, 0, 0], ["কুষ্টিয়া", 23.90, 89.12, 0, 0], ["বগুড়া", 24.85, 89.37, 0, 0],
+  ["গাজীপুর", 24.00, 90.42, 0, 0], ["পটুয়াখালী", 22.36, 90.33, 0, 0], ["গোপালগঞ্জ", 23.01, 89.83, 0, 0],
+  ["দিনাজপুর", 25.63, 88.64, 0, 0], ["নোয়াখালী", 22.87, 91.10, 0, 0], ["নরসিংদী", 23.92, 90.72, 0, 0],
+  ["যশোর", 23.17, 89.21, 0, 0], ["নারায়ণগঞ্জ", 23.62, 90.50, 0, 0], ["ডিএমআই", 23.70, 90.36, 0, 0],
+];
+const OFF = Object.fromEntries(OFFICES.map(o => [o[0], { name: o[0], lat: o[1], lon: o[2], chem: !!o[3], phys: !!o[4] }]));
+
+// ডেমো পণ্য — ১২টি প্যারামিটার। H = নিজস্ব ল্যাবে টেস্ট, O = ওই অফিস আউটসোর্স করে।
+const PARAMS = [
+  { c: "কে১", n: "ময়েশ্চার কনটেন্ট",     d: "chem", cap: { "রাজশাহী": "H", "রংপুর": "H", "খুলনা": "H", "ঢাকা": "H" } },
+  { c: "কে২", n: "পিএইচ ভ্যালু",          d: "chem", cap: { "রাজশাহী": "H", "রংপুর": "H", "খুলনা": "H", "ঢাকা": "H", "ফরিদপুর": "H" } },
+  { c: "কে৩", n: "অ্যাশ কনটেন্ট",         d: "chem", cap: { "রাজশাহী": "H", "খুলনা": "H", "ঢাকা": "H" } },
+  { c: "কে৪", n: "লেড (Pb)",               d: "chem", cap: { "রংপুর": "H", "খুলনা": "H", "ঢাকা": "H" } },
+  { c: "কে৫", n: "টোটাল ফ্যাট",           d: "chem", cap: { "রংপুর": "H", "ঢাকা": "H", "চট্টগ্রাম": "H" } },
+  { c: "কে৬", n: "অ্যাফলাটক্সিন",         d: "chem", cap: { "রাজশাহী": "O", "ঢাকা": "H" } },
+  { c: "কে৭", n: "পেস্টিসাইড রেসিডিউ",    d: "chem", cap: { "রংপুর": "O", "চট্টগ্রাম": "O" } },
+  { c: "ফি১", n: "ডাইমেনশন",              d: "phys", cap: { "রাজশাহী": "H", "রংপুর": "H", "খুলনা": "H", "ঢাকা": "H", "ফরিদপুর": "H" } },
+  { c: "ফি২", n: "মাস পার ইউনিট এরিয়া",   d: "phys", cap: { "রাজশাহী": "H", "খুলনা": "H", "ঢাকা": "H" } },
+  { c: "ফি৩", n: "টেনসাইল স্ট্রেংথ",       d: "phys", cap: { "রংপুর": "H", "খুলনা": "H", "ঢাকা": "H" } },
+  { c: "ফি৪", n: "বার্স্টিং স্ট্রেংথ",      d: "phys", cap: { "রাজশাহী": "O", "ঢাকা": "H" } },
+  { c: "ফি৫", n: "অ্যাব্রেশন রেজিস্ট্যান্স", d: "phys", cap: { "খুলনা": "O", "চট্টগ্রাম": "O" } },
+];
+const CAP_OFFICES = ["রাজশাহী", "রংপুর", "খুলনা", "ঢাকা", "ফরিদপুর", "চট্টগ্রাম"];
+
+// আনুমানিক সড়ক দূরত্ব (কিমি), উদাহরণমাত্র।
+const KM = {
+  "রাজশাহী": { "রাজশাহী": 0, "রংপুর": 200, "খুলনা": 270, "ঢাকা": 255, "ফরিদপুর": 230, "চট্টগ্রাম": 510 },
+  "পাবনা":   { "রাজশাহী": 110, "রংপুর": 230, "খুলনা": 190, "ঢাকা": 160, "ফরিদপুর": 135, "চট্টগ্রাম": 420 },
+};
+const BACKLOG = { "রাজশাহী": 12, "রংপুর": 35, "খুলনা": 8, "ঢাকা": 20, "ফরিদপুর": 10, "চট্টগ্রাম": 15 };
+const CAP_KM = 300;
+
+const ZONES = {
+  "উত্তর-পশ্চিম": ["রাজশাহী", "রংপুর", "বগুড়া", "দিনাজপুর", "পাবনা"],
+  "দক্ষিণ-পশ্চিম": ["খুলনা", "যশোর", "কুষ্টিয়া", "ফরিদপুর", "গোপালগঞ্জ", "বরিশাল", "পটুয়াখালী"],
+  "মধ্য": ["ঢাকা", "ডিএমআই", "গাজীপুর", "নারায়ণগঞ্জ", "নরসিংদী", "ময়মনসিংহ"],
+  "পূর্ব": ["চট্টগ্রাম", "কক্সবাজার", "কুমিল্লা", "নোয়াখালী", "সিলেট"],
+};
+const zoneOf = o => Object.keys(ZONES).find(z => ZONES[z].includes(o));
+
+const TABLE = {
+  "রাজশাহী": { chem: ["রাজশাহী", "রংপুর", "ঢাকা", "চট্টগ্রাম"], phys: ["রাজশাহী", "রংপুর", "খুলনা", "ঢাকা", "চট্টগ্রাম"] },
+  "পাবনা":   { chem: ["রাজশাহী", "ঢাকা", "রংপুর", "চট্টগ্রাম"], phys: ["রাজশাহী", "ঢাকা", "খুলনা", "চট্টগ্রাম"] },
+};
+
+const SCEN = [
+  { id: "দৃশ্যপট ১", office: "রাজশাহী", wish: "ঢাকা", title: "রাজশাহী অফিসের আওতাধীন কারখানা", line: "রাজশাহীতে কেমিক্যাল ও ফিজিক্যাল দুটি ল্যাবই আছে। তবুও আবেদনকারী ঢাকা চান — \"আমাদের এজেন্ট ঢাকায়।\"" },
+  { id: "দৃশ্যপট ২", office: "পাবনা",   wish: "ঢাকা", title: "পাবনা অফিসের আওতাধীন কারখানা",   line: "পাবনায় কোনো ল্যাব নেই। নিকটতম রাজশাহী, কিন্তু আবেদনকারী ঢাকা পছন্দ করেন।" },
+];
+
+/* ---------------- রেজলভার ---------------- */
+const km = (s, o) => KM[s.office][o] ?? 9999;
+const capable = p => Object.entries(p.cap).map(([o, m]) => ({ o, m }));
+const byNear = s => (a, b) => km(s, a.o) - km(s, b.o) || (a.m === "H" ? -1 : 1);
+function nearest(s, p, pool) { const c = capable(p).filter(x => !pool || pool.includes(x.o)).sort(byNear(s)); return c[0] || null; }
+function opt1(s) { return Object.fromEntries(PARAMS.map(p => [p.c, nearest(s, p)])); }
+function opt2(s) {
+  const out = {}; const rest = [];
+  for (const p of PARAMS) { if (p.cap[s.office]) out[p.c] = { o: s.office, m: p.cap[s.office] }; else rest.push(p); }
+  const cand = p => { const c = capable(p).filter(x => km(s, x.o) <= CAP_KM); return c.length ? c : capable(p); };
+  const pool = [...new Set(rest.flatMap(p => cand(p).map(x => x.o)))];
+  let best = null;
+  for (let mask = 1; mask < (1 << pool.length); mask++) {
+    const set = pool.filter((_, i) => mask & (1 << i));
+    if (!rest.every(p => cand(p).some(x => set.includes(x.o)))) continue;
+    const cost = [set.length, set.reduce((a, o) => a + km(s, o), 0)];
+    if (!best || cost[0] < best.cost[0] || (cost[0] === best.cost[0] && cost[1] < best.cost[1])) best = { set, cost };
+  }
+  for (const p of rest) out[p.c] = nearest(s, { cap: Object.fromEntries(cand(p).map(x => [x.o, x.m])) }, best.set);
+  return out;
+}
+function opt3(s) { return Object.fromEntries(PARAMS.map(p => { const o = TABLE[s.office][p.d].find(o => p.cap[o]); return [p.c, o ? { o, m: p.cap[o] } : nearest(s, p)]; })); }
+function wish(s) { return Object.fromEntries(PARAMS.map(p => [p.c, p.cap[s.wish] ? { o: s.wish, m: p.cap[s.wish] } : nearest(s, p)])); }
+function opt6(s) { const z = ZONES[zoneOf(s.office)]; return Object.fromEntries(PARAMS.map(p => [p.c, nearest(s, p, z) || nearest(s, p)])); }
+function opt8(s) {
+  return Object.fromEntries(PARAMS.map(p => {
+    if (p.cap[s.office]) return [p.c, { o: s.office, m: p.cap[s.office] }];
+    let c = capable(p).filter(x => km(s, x.o) <= CAP_KM); if (!c.length) c = capable(p);
+    c.sort((a, b) => BACKLOG[a.o] - BACKLOG[b.o] || km(s, a.o) - km(s, b.o));
+    return [p.c, c[0]];
+  }));
+}
+function summary(s, r) {
+  const groups = [];
+  for (const p of PARAMS) { const a = r[p.c]; let g = groups.find(g => g.o === a.o); if (!g) groups.push(g = { o: a.o, items: [] }); g.items.push({ p, m: a.m }); }
+  groups.sort((a, b) => km(s, a.o) - km(s, b.o));
+  const away = groups.filter(g => g.o !== s.office);
+  return { groups, dests: groups.length, km: away.reduce((t, g) => t + km(s, g.o), 0),
+           wishTests: PARAMS.filter(p => r[p.c].o === s.wish).length, wishPossible: PARAMS.filter(p => p.cap[s.wish]).length };
+}
+
+/* ---------------- আঁকার সহায়ক ---------------- */
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const chip = (p, m) => `<span class="chip ${p.d}${m === "O" ? " o" : ""}">${p.c}</span>`;
+const dots = n => `<span class="dots">${[1,2,3,4,5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+function proj(o, W, H) { const lon0 = 87.95, lon1 = 92.75, lat0 = 20.65, lat1 = 26.7; return [(o.lon - lon0) / (lon1 - lon0) * W, (lat1 - o.lat) / (lat1 - lat0) * H]; }
+const OUTLINE = [[88.43,26.63],[88.95,26.25],[89.35,26.0],[89.85,25.95],[89.83,25.3],[90.4,25.18],[91.2,25.2],[92.0,25.15],[92.45,24.85],[92.2,24.25],[91.85,24.15],[91.4,24.1],[91.15,23.6],[91.4,23.05],[91.62,22.95],[91.95,23.55],[92.3,23.7],[92.35,23.3],[92.6,22.0],[92.65,21.3],[92.3,20.75],[92.0,21.2],[91.85,22.2],[91.5,22.6],[91.1,22.75],[90.6,22.2],[90.2,21.85],[89.85,21.85],[89.1,21.65],[89.05,22.2],[88.95,22.9],[88.8,23.25],[88.6,23.65],[88.7,24.25],[88.1,24.55],[88.15,24.95],[88.45,25.2],[88.08,25.5],[88.1,25.9],[88.25,26.3]];
+const LABEL = { "রাজশাহী": "above", "পাবনা": "below", "ফরিদপুর": "below", "কুষ্টিয়া": "below-left", "নারায়ণগঞ্জ": "below", "গাজীপুর": "above", "ডিএমআই": "none", "কুমিল্লা": "right", "নরসিংদী": "right" };
+const LEFT = ["কক্সবাজার", "চট্টগ্রাম", "সিলেট", "নোয়াখালী"];
+
+function mapSVG(opt) {
+  const W = opt.W, H = opt.H, s = opt.scale || 1;
+  const P = n => proj(OFF[n], W, H);
+  let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah${opt.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${5*s}" markerHeight="${5*s}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#f9fafb" stroke="#e5e7eb"/><path d="${OUTLINE.map(([lo, la], i) => { const [x, y] = proj({ lon: lo, lat: la }, W, H); return (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); }).join(" ")} Z" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1"/>`;
+  for (const r of (opt.routes || [])) {
+    if (r.o === opt.from) continue;
+    const [x1, y1] = P(opt.from), [x2, y2] = P(r.o);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, sh = 11 * s;
+    const ex = x2 - dx / len * sh, ey = y2 - dy / len * sh, sx = x1 + dx / len * 8 * s, sy = y1 + dy / len * 8 * s;
+    const mx = (sx + ex) / 2 - dy * 0.12, my = (sy + ey) / 2 + dx * 0.12;
+    g += `<path d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${r.color || "#374151"}" stroke-width="${1.6*s}" ${r.dash ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#ah${opt.id})"/>`;
+    if (r.km != null) g += `<text x="${mx}" y="${my - 3}" font-size="${8*s}" fill="#374151" text-anchor="middle" font-weight="700" paint-order="stroke" stroke="#f9fafb" stroke-width="${2.5*s}">${r.km} কিমি</text>`;
+  }
+  for (const o of OFFICES) {
+    const n = o[0], [x, y] = P(n), O = OFF[n];
+    const isFrom = n === opt.from, dest = (opt.routes || []).some(r => r.o === n);
+    const lab = O.chem || O.phys;
+    const rr = (isFrom || dest ? 6.5 : lab ? 4.5 : 2.6) * s;
+    if (opt.showBenches && lab) {
+      if (O.chem) g += `<rect x="${x - 9*s}" y="${y - 3.5*s}" width="${7*s}" height="${7*s}" rx="1.5" fill="#0f766e"/>`;
+      if (O.phys) g += `<rect x="${x + 2*s}" y="${y - 3.5*s}" width="${7*s}" height="${7*s}" rx="1.5" fill="#c2410c"/>`;
+    } else {
+      g += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${isFrom ? "#111827" : dest ? "#fff" : lab ? "#9ca3af" : "#d1d5db"}" stroke="${isFrom || dest ? "#111827" : "none"}" stroke-width="${1.5*s}"/>`;
+    }
+    const show = opt.labels === "all" || (opt.labels === "labs" && lab) || isFrom || dest || (Array.isArray(opt.labels) && opt.labels.includes(n));
+    if (show) {
+      const pos = LABEL[n] || (LEFT.includes(n) ? "left" : "right");
+      const fw = isFrom || dest ? 700 : 400, off = (opt.showBenches ? 11 : 9) * s;
+      const [lx, ly, anc] = pos === "above" ? [x, y - off + 1*s, "middle"] : pos === "below" ? [x, y + off + 6*s, "middle"]
+        : pos === "below-left" ? [x - 4*s, y + off + 5*s, "end"] : pos === "left" ? [x - off, y + 3*s, "end"] : [x + off, y + 3*s, "start"];
+      if (pos !== "none") g += `<text x="${lx}" y="${ly}" font-size="${8.5*s}" font-weight="${fw}" fill="${lab || isFrom || dest ? "#111827" : "#9ca3af"}" text-anchor="${anc}" paint-order="stroke" stroke="#f9fafb" stroke-width="${2.5*s}">${esc(n)}</text>`;
+    }
+  }
+  return g + `</svg>`;
+}
+
+function strip(s, r) {
+  const sm = summary(s, r);
+  return `<div class="strip">${sm.groups.map(g => `<div class="dest${g.o === s.office ? " own" : ""}">
+      <div class="dn">${esc(g.o)}<em>${g.o === s.office ? "নিজ অফিস" : km(s, g.o) + " কিমি"}</em></div>
+      <div>${g.items.map(i => chip(i.p, i.m)).join("")}</div></div>`).join("")}</div>
+    <div class="metric"><span><b>${sm.dests}</b>টি স্যাম্পল সেট</span><span><b>${sm.km}</b> কিমি প্রেরণ</span>
+    <span>ঢাকার অনুরোধ পূরণ: <b>${sm.wishTests}/${sm.wishPossible}</b>টি টেস্ট</span></div>`;
+}
+const routesFor = (s, r) => summary(s, r).groups.map(g => ({ o: g.o, km: km(s, g.o) }));
+
+const LANES = ["আবেদনকারী", "ফিল্ড অফিসার", "সিএম অফিস প্রধান", "সিস্টেম (নিয়ম)", "টেস্টিং উইং"];
+const STAGES = ["① আবেদন", "② পরিদর্শন ও স্যাম্পলিং", "③ স্যাম্পলিং রিপোর্ট অনুমোদন", "④ স্যাম্পল প্রেরণ"];
+function swim(cells, h = 150) {
+  const W = 1020, lw = 112, cw = (W - lw) / 4, rh = (h - 22) / LANES.length;
+  const col = { d: ["#111827", "#fff"], a: ["#6d28d9", "#fff"], i: ["#e5e7eb", "#374151"], r: ["#1d4ed8", "#fff"], x: ["#fee2e2", "#b91c1c"] };
+  let g = `<svg width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  STAGES.forEach((st, i) => {
+    g += `<rect x="${lw + i * cw}" y="0" width="${cw - 3}" height="19" rx="3" fill="#f3f4f6"/><text x="${lw + i * cw + 8}" y="14" font-size="10.5" font-weight="700" fill="#374151">${st}</text>`;
+    if (i) g += `<line x1="${lw + i * cw - 1.5}" y1="20" x2="${lw + i * cw - 1.5}" y2="${h}" stroke="#e5e7eb" stroke-dasharray="3 3"/>`;
+  });
+  LANES.forEach((ln, j) => { const y = 22 + j * rh; g += `<text x="0" y="${y + rh / 2 + 4}" font-size="10.5" font-weight="700" fill="#374151">${ln}</text><line x1="0" y1="${y + rh}" x2="${W}" y2="${y + rh}" stroke="#f3f4f6"/>`; });
+  for (const c of cells) {
+    const [lane, stage, text, kind = "d", span = 1] = c;
+    const x = lw + stage * cw + 3, y = 22 + lane * rh + 2, w = cw * span - 9, hh = rh - 4;
+    const [bg, fg] = col[kind];
+    g += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${bg}"/><text x="${x + 7}" y="${y + hh / 2 + 4}" font-size="10" font-weight="${kind === "i" ? 400 : 700}" fill="${fg}">${esc(text)}</text>`;
+  }
+  return g + `</svg>`;
+}
+const SW = (c) => `<svg width="14" height="10"><rect width="14" height="10" rx="2" fill="${c}"/></svg>`;
+const SWIM_LEGEND = `<div class="legend"><span>${SW("#111827")}গন্তব্য নির্ধারণ করেন</span><span>${SW("#1d4ed8")}সিস্টেম হিসাব করে</span><span>${SW("#6d28d9")}ব্যতিক্রমের অনুরোধ / অনুমোদন</span><span>${SW("#e5e7eb")}অবহিত / বাস্তবায়ন করেন</span><span>${SW("#fee2e2")}কোনো ভূমিকা নেই</span></div>`;
+
+const CRIT = ["স্বজনপ্রীতি প্রতিরোধ", "ক্লায়েন্টের সুবিধা", "পূর্বানুমেয় ও স্বচ্ছ", "কম স্যাম্পল সেট", "ল্যাব সক্ষমতার ব্যবহার", "এখনই তৈরি সহজ"];
+const KIND = { bind: ["t-bind", "বাধ্যতামূলক"], flex: ["t-flex", "নমনীয়"], mix: ["t-mix", "মিশ্র"] };
+
+const OPTIONS = [
+  { n: 1, name: "প্রতিটি টেস্টের জন্য নিকটতম সক্ষম অফিস", kind: "bind", who: "সিস্টেম",
+    idea: "প্রতিটি প্যারামিটারের জন্য যে নিকটতম অফিস টেস্টটি কভার করে, সিস্টেম সেটিই বেছে নেয়। কেউ পছন্দ করেন না; ফলাফল বাধ্যতামূলক।",
+    run: opt1,
+    swim: [[0,0,"আবেদন — পছন্দের সুযোগ নেই","x"],[3,1,"প্রতিটি টেস্টের নিকটতম অফিস হিসাব","r",2],[1,1,"প্রাপ্ত সাব-প্রোডাক্ট রেকর্ড","i"],[1,3,"হিসাব অনুযায়ী সিল ও প্রেরণ","i"],[4,3,"গ্রহণ","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"]],
+    pros: ["কারও ব্যক্তিগত বিবেচনা নেই — স্বজনপ্রীতির বিরুদ্ধে সবচেয়ে শক্ত জবাব", "একই তথ্যে সবসময় একই ফল; অডিট সহজ", "আবেদনকারীকে বোঝানো সহজ"],
+    cons: ["প্রতিটি টেস্ট আলাদাভাবে বিবেচনা করে, তাই একটি প্যাকেজ অনেক অফিসে ভাগ হতে পারে (দৃশ্যপট ২: ৪টি সেট)", "কাজের চাপ বিবেচনা করে না — নিকটতম ল্যাবই সবচেয়ে ব্যস্ত হতে পারে", "একটি অনুমোদিত ও হালনাগাদ দূরত্ব-তালিকা লাগবে"],
+    score: [5,2,5,2,2,4] },
+  { n: 2, name: "সবচেয়ে কম স্যাম্পল সেট, তারপর নিকটতম", kind: "bind", who: "সিস্টেম",
+    idea: "আবেদনকারীর নিজ অফিস যে টেস্টগুলো কভার করে সেগুলো সেখানেই থাকে। বাকিগুলো ৩০০ কিমি সীমার মধ্যে সবচেয়ে কম সংখ্যক অফিসে যায়; সমান হলে কম দূরত্ব প্রাধান্য পায়।",
+    run: opt2,
+    swim: [[0,0,"আবেদন — পছন্দের সুযোগ নেই","x"],[3,1,"আগে নিজ অফিস, তারপর সবচেয়ে কম গন্তব্য","r",2],[1,1,"প্রাপ্ত সাব-প্রোডাক্ট রেকর্ড","i"],[1,3,"হিসাব অনুযায়ী সিল ও প্রেরণ","i"],[4,3,"গ্রহণ","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"]],
+    pros: ["কারও ব্যক্তিগত বিবেচনা নেই", "কম বাক্স, কম সিল, কম কুরিয়ার, কম চিঠি", "নিজ অফিস যা পারে তা নিজ অফিসেই থাকে"],
+    cons: ["\"নিকটতম\"-এর চেয়ে বোঝানো কঠিন — প্রকাশিত নিয়ম লাগবে", "দূরত্বের সীমা না থাকলে একটি সেট বাঁচাতে ৪০০+ কিমি দূরে পাঠাতে পারে", "কাজের চাপ বিবেচনা করে না"],
+    score: [5,3,4,4,2,3] },
+  { n: 3, name: "অনুমোদিত রেফারেল তালিকা", kind: "bind", who: "ঊর্ধ্বতন কর্তৃপক্ষ",
+    idea: "প্রতিটি অফিসের জন্য বিষয়ভিত্তিক (কেমিক্যাল/ফিজিক্যাল) একটি অনুমোদিত, ক্রমানুসারী রেফারেল তালিকা থাকে (\"পাবনা → রাজশাহী, তারপর ঢাকা, তারপর …\")। তালিকার প্রথম সক্ষম অফিসে যায়। বছরে একবার পর্যালোচনা।",
+    run: opt3,
+    swim: [[0,0,"আবেদন — পছন্দের সুযোগ নেই","x"],[3,1,"অনুমোদিত তালিকা দেখে নির্ধারণ","r",2],[1,1,"প্রাপ্ত সাব-প্রোডাক্ট রেকর্ড","i"],[1,3,"তালিকা অনুযায়ী সিল ও প্রেরণ","i"],[4,0,"কর্তৃপক্ষের সাথে বার্ষিক তালিকা চূড়ান্ত","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"]],
+    pros: ["প্রশাসনিক বিবেচনা একবার, প্রকাশ্যে লিখিত ও অনুমোদিত হয়", "দূরত্ব যা ধরতে পারে না তা-ও প্রতিফলিত হয়: রাস্তা, ফেরি, কুরিয়ার", "বাধ্যতামূলক ও অডিটযোগ্য"],
+    cons: ["কোনো ল্যাব নতুন টেস্ট চালু বা বন্ধ করলে তালিকা পুরোনো হয়ে যায়", "২৩টি অফিস × ২টি বিষয়ের তালিকা তৈরি ও অনুমোদন করাতে হবে", "ক্লায়েন্টের যৌক্তিক কারণের জন্যও কোনো সুযোগ নেই"],
+    score: [4,2,5,3,3,4] },
+  { n: 4, name: "ফিল্ড অফিসার নির্ধারণ করেন", kind: "flex", who: "ফিল্ড অফিসার",
+    idea: "স্যাম্পলিংয়ের সময় ফিল্ড অফিসার প্রতিটি টেস্টের জন্য সক্ষম যেকোনো অফিস বেছে নেন। বর্তমানে সিস্টেম এভাবেই কাজ করে; সংরক্ষিত পছন্দ শুধু সমান অবস্থায় সিদ্ধান্ত দেয়।",
+    run: wish, runNote: "দেখানো হয়েছে: অফিসার আবেদনকারীর অনুরোধ মেনে নিয়েছেন",
+    swim: [[0,1,"অফিসারকে অনানুষ্ঠানিকভাবে অনুরোধ","i"],[1,1,"যেকোনো সক্ষম অফিস বেছে নেন","d"],[3,1,"শুধু সক্ষম অফিস দেখায়","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"],[1,3,"সিল ও প্রেরণ","i"],[4,3,"গ্রহণ","i"]],
+    pros: ["পুরোপুরি নমনীয় — মাঠেই যেকোনো বাস্তব কারণ পূরণ করা যায়", "সিস্টেমে ইতোমধ্যে তৈরি ও চালু", "কোনো তালিকা রক্ষণাবেক্ষণ লাগে না"],
+    cons: ["একজন ব্যক্তির অলিখিত সিদ্ধান্ত — ঠিক যে ঝুঁকির কথা ফিজিক্যাল উইং বলছে", "একই কারখানা ভিন্ন অফিসারের হাতে ভিন্নভাবে রাউট হতে পারে", "কারণ লেখা থাকে না, তাই পরে পর্যালোচনা সম্ভব নয়"],
+    score: [1,4,1,3,2,5] },
+  { n: 5, name: "আবেদনের সময় আবেদনকারী নির্ধারণ করেন", kind: "flex", who: "আবেদনকারী",
+    idea: "আবেদন ফরমে আবেদনকারী পণ্যটি টেস্ট করতে সক্ষম অফিসগুলোর মধ্য থেকে একটি পছন্দের টেস্টিং অফিস বেছে নেন। এই পছন্দ বিএসটিআই-এর জন্য বাধ্যতামূলক; ফিল্ড অফিসার শুধু বাস্তবায়ন করেন।",
+    run: wish,
+    swim: [[0,0,"টেস্টিং অফিস বেছে নেন","d"],[3,0,"সক্ষম অফিসের তালিকা দেখায়","i"],[1,1,"পছন্দ বাস্তবায়ন","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"],[1,3,"সিল ও প্রেরণ","i"],[4,3,"গ্রহণ","i"]],
+    pros: ["সিএম উইংয়ের প্রয়োজন সরাসরি পূরণ করে", "অফিসারকে সিদ্ধান্ত থেকে পুরোপুরি সরিয়ে দেয়", "আবেদনে লিপিবদ্ধ, তাই দৃশ্যমান"],
+    cons: ["ঢাকা ও চট্টগ্রামে চাপ বাড়বে; আঞ্চলিক ল্যাব অব্যবহৃত থাকবে", "সাব-প্রোডাক্ট জানার আগেই পছন্দ করতে হয়, তাই প্রাপ্ত ভ্যারিয়েন্টের সাথে না-ও মিলতে পারে", "কেউ অনানুষ্ঠানিকভাবে আবেদনকারীকে প্রভাবিত করতে পারে"],
+    score: [3,5,4,3,1,4] },
+  { n: 6, name: "জোন — নিজ জোনের মধ্যে স্বাধীন পছন্দ", kind: "mix", who: "আবেদনকারী, সীমার মধ্যে",
+    idea: "অফিসগুলো চারটি জোনে বিভক্ত। নিজ জোনের মধ্যে আবেদনকারী যেকোনো সক্ষম অফিস বেছে নিতে পারেন; জোনে কোনো সক্ষম অফিস না থাকলে তবেই জোনের বাইরে যাওয়া যায়।",
+    run: opt6, runNote: "ঢাকার অনুরোধ নাকচ: ঢাকা উত্তর-পশ্চিম জোনের বাইরে",
+    swim: [[0,0,"জোনের মধ্যে বেছে নেন","d"],[3,0,"শুধু জোনের অফিস দেখায়","r"],[1,1,"পছন্দ বাস্তবায়ন","i"],[3,1,"প্রয়োজনে জোনের বাইরে","r"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"],[4,3,"গ্রহণ","i"]],
+    pros: ["সারা দেশ উন্মুক্ত না করেও ক্লায়েন্টকে কিছুটা স্বাধীনতা দেয়", "প্রতিটি জোনের মধ্যে কাজের চাপ ভাগ হয়", "জোন প্রকাশ ও বোঝা সহজ"],
+    cons: ["জোনের সীমানা বাস্তব দূরত্ব মানে না — পাবনা → ঢাকা (১৬০ কিমি) নাকচ, অথচ পাবনা → রংপুর (২৩০ কিমি) অনুমোদিত", "জোন নির্ধারণ নিজেই একটি বিতর্কিত সিদ্ধান্ত", "সিএম উইংয়ের উদাহরণের কোনো সমাধান দেয় না"],
+    score: [4,3,4,3,3,3] },
+  { n: 7, name: "ডিফল্ট নিয়ম, অনুমোদনসাপেক্ষে ব্যতিক্রম", kind: "mix", who: "সিস্টেম; ব্যতিক্রম অনুমোদিত",
+    idea: "সিস্টেম একটি ডিফল্ট নির্ধারণ করে (অপশন ২ বা ৩)। আবেদনকারী নির্ধারিত তালিকা থেকে কারণ উল্লেখ করে লিখিতভাবে অন্য সক্ষম অফিসের অনুরোধ করতে পারেন। টেস্টিং উইংয়ের পরিচালক অনুমোদন বা নাকচ করেন। ফিল্ড অফিসারের কোনো ভূমিকা নেই। প্রতিটি ব্যতিক্রম লগ ও রিপোর্ট করা হয়।",
+    run: opt2, alt: wish,
+    swim: [[0,0,"কারণসহ অন্য অফিসের অনুরোধ","a"],[3,1,"ডিফল্ট হিসাব","r"],[4,1,"পরিচালক অনুমোদন / নাকচ","a"],[1,1,"কোনো ভূমিকা নেই","x"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"],[1,3,"সিল ও প্রেরণ","i"]],
+    pros: ["ডিফল্টভাবে বাধ্যতামূলক — ফিজিক্যাল উইংয়ের দাবি পূরণ করে", "ক্লায়েন্টের যৌক্তিক কারণের জন্য একটি পথ — সিএম উইংয়ের দাবি পূরণ করে", "প্রতিটি ব্যতিক্রমের নাম, কারণ ও অনুমোদনকারী রেকর্ডে থাকে"],
+    cons: ["একটি অতিরিক্ত অনুমোদন ধাপ; দ্রুত না হলে আবেদনকারীকে অপেক্ষা করতে হবে", "অনুমোদনকারীর জন্য স্পষ্ট মানদণ্ড লাগবে, নইলে এটি কাগজপত্রসহ অপশন ৪ হয়ে যাবে", "অপশন ১–৫-এর চেয়ে বেশি ডেভেলপমেন্ট লাগবে"],
+    score: [4,4,4,4,3,3] },
+  { n: 8, name: "কাজের চাপের ভারসাম্য (ওয়ার্কলোড ব্যালান্সিং)", kind: "bind", who: "সিস্টেম",
+    idea: "আগে নিজ অফিস। বাকি সব যায় ৩০০ কিমির মধ্যে সেই সক্ষম অফিসে যে সবচেয়ে আগে কাজ শুরু করতে পারে (সবচেয়ে ছোট ব্যাকলগ)। কেউ পছন্দ করেন না; সিস্টেম প্রতিটি ল্যাবের কিউ দেখে।",
+    run: opt8, runNote: "ব্যবহৃত ব্যাকলগ: খুলনা ৮, ফরিদপুর ১০, রাজশাহী ১২, চট্টগ্রাম ১৫, ঢাকা ২০, রংপুর ৩৫ দিন",
+    swim: [[0,0,"আবেদন — পছন্দের সুযোগ নেই","x"],[4,1,"নিজ কিউ হালনাগাদ রাখে","i"],[3,1,"সবচেয়ে আগে শুরু করতে পারা অফিস বেছে নেয়","r",2],[1,1,"প্রাপ্ত সাব-প্রোডাক্ট রেকর্ড","i"],[2,2,"রিপোর্ট অনুমোদন — রাউটিং স্থির","i"],[1,3,"সিল ও প্রেরণ","i"]],
+    pros: ["গড়ে সবচেয়ে দ্রুত ফলাফল; ব্যস্ত ল্যাবের চাপ কমে", "কারও ব্যক্তিগত বিবেচনা নেই", "যে ল্যাব কিউ সচল রাখে সে বেশি কাজ পায়"],
+    cons: ["সপ্তাহে সপ্তাহে গন্তব্য বদলায় — আবেদনকারীর পরিকল্পনা কঠিন", "সঠিক ও হালনাগাদ ব্যাকলগ তথ্য লাগবে, যা এখনও নেই", "একটি প্যাকেজ তবুও অনেক অফিসে ভাগ হতে পারে"],
+    score: [5,2,3,2,5,2] },
+];
+
+/* ---------------- পৃষ্ঠা ---------------- */
+const pages = [];
+let pageNo = 0;
+function page(no, title, sub, body) {
+  pageNo++;
+  pages.push(`<section class="page"><div class="hdr"><span class="no">${no}</span><h1>${title}</h1><span class="sub">${sub || ""}</span></div>${body}
+  <div class="foot"><span>বিএসটিআই ই-সার্ভিসেস · ল্যাব রাউটিং প্রস্তাবনা · আলোচনার জন্য</span><span>${pageNo} / ${TOTAL}</span></div></section>`);
+}
+
+/* প্রচ্ছদ */
+pageNo++;
+pages.push(`<section class="page cover">
+  <div class="k">বাংলাদেশ স্ট্যান্ডার্ডস অ্যান্ড টেস্টিং ইনস্টিটিউশন (বিএসটিআই) · ই-সার্ভিসেস</div>
+  <div style="display:flex;gap:40px;align-items:center">
+    <div style="flex:1">
+      <div class="k" style="margin-bottom:10px">সিদ্ধান্তের জন্য প্রস্তাবনা</div>
+      <h1>কোন টেস্ট কোথায় হবে?</h1>
+      <div style="font-size:18px;color:#d1d5db;margin-top:10px">স্যাম্পল কোন বিএসটিআই অফিসে টেস্ট হবে — তা নির্ধারণের আটটি পদ্ধতি,<br>একটি পণ্য ও দুটি কারখানার উদাহরণে তুলনা।</div>
+      <div style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="tag" style="background:#134e4a;color:#99f6e4">কেমিক্যাল টেস্টিং উইং</span>
+        <span class="tag" style="background:#7c2d12;color:#fed7aa">ফিজিক্যাল টেস্টিং উইং</span>
+        <span class="tag" style="background:#4c1d95;color:#ddd6fe">সার্টিফিকেশন মার্কস (সিএম) উইং</span>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:6px">${mapSVG({ id: "cv", W: 360, H: 450, scale: 1.1, from: "পাবনা", routes: [{ o: "রাজশাহী", km: 110 }, { o: "ঢাকা", km: 160, dash: 1, color: "#6d28d9" }], labels: "labs", showBenches: true })}</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:20px;color:#9ca3af;font-size:11px">
+    <span>ঊর্ধ্বতন কর্তৃপক্ষের জন্য প্রস্তুতকৃত · ডিসেম্বর 2026</span>
+    <span>ডেমো পণ্য, এর টেস্ট, ল্যাবের সক্ষমতা, দূরত্ব ও ব্যাকলগ উদাহরণমাত্র। অফিসের নাম এবং কোন অফিসে ল্যাব আছে — তা বাস্তব।</span>
+  </div>
+</section>`);
+
+/* ১ — মতপার্থক্য */
+page("১", "মতপার্থক্য", "তিনটি অবস্থান, একটি প্রশ্ন", `
+<p class="lede">কারখানা যে বিএসটিআই অফিসের আওতাধীন, আবেদন সেখানেই জমা হয়। এর স্যাম্পল কোথাও না কোথাও টেস্ট করতে হবে। বেশিরভাগ পণ্যের এমন টেস্ট লাগে যা আবেদনকারীর নিজ অফিস করতে পারে না, তাই স্যাম্পল প্রায়ই অন্য অফিসে যায়। উইংগুলোর মতপার্থক্য হলো — <b>কোথায় যাবে তা কে ঠিক করবেন</b>।</p>
+<svg width="1020" height="330" viewBox="0 0 1020 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker></defs>
+  <rect x="365" y="115" width="290" height="100" rx="50" fill="#111827"/>
+  <text x="510" y="155" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">প্রতিটি প্যারামিটারের টেস্টিং অফিস</text>
+  <text x="510" y="178" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">কে বেছে নেবেন?</text>
+  <text x="510" y="200" fill="#9ca3af" font-size="10.5" text-anchor="middle">নিয়ম · ফিল্ড অফিসার · আবেদনকারী · অনুমোদনকারী</text>
+
+  <rect x="0" y="5" width="330" height="150" rx="10" fill="#dbeafe"/>
+  <text x="16" y="32" font-size="13.5" font-weight="800" fill="#1d4ed8">ক · নিয়ম দিয়ে নির্ধারিত হোক</text>
+  <text x="16" y="56" font-size="11" fill="#1f2937">আবেদন যে অফিসে জমা হয়, একটি নির্দিষ্ট নিয়মে</text>
+  <text x="16" y="73" font-size="11" fill="#1f2937">সেখান থেকেই ঠিক হবে: নিকটতম সক্ষম অফিস।</text>
+  <text x="16" y="90" font-size="11" fill="#1f2937">আবেদনকারী সেখানেই স্যাম্পল পাঠাতে বাধ্য।</text>
+  <text x="16" y="118" font-size="10.5" fill="#1d4ed8">"পাবনার আবেদন নিকটতম সক্ষম অফিসে যাবে —</text>
+  <text x="16" y="136" font-size="10.5" fill="#1d4ed8">এবং সেটাই চূড়ান্ত।"</text>
+  <path d="M330,95 L363,140" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+
+  <rect x="690" y="5" width="330" height="150" rx="10" fill="#ede9fe"/>
+  <text x="706" y="32" font-size="13.5" font-weight="800" fill="#6d28d9">খ · নমনীয় রাখা হোক (সিএম উইং)</text>
+  <text x="706" y="56" font-size="11" fill="#1f2937">নিকটের সক্ষম অফিসের চেয়ে ঢাকা, চট্টগ্রাম বা</text>
+  <text x="706" y="73" font-size="11" fill="#1f2937">খুলনা প্রায়ই ক্লায়েন্টের জন্য বেশি সুবিধাজনক।</text>
+  <text x="706" y="90" font-size="11" fill="#1f2937">ফিল্ড অফিসার অফিস বেছে নিতে পারবেন।</text>
+  <text x="706" y="118" font-size="10.5" fill="#6d28d9">"রাজশাহী টেস্ট করতে পারে, কিন্তু ক্লায়েন্ট</text>
+  <text x="706" y="136" font-size="10.5" fill="#6d28d9">ঢাকায় পাঠাতে চান।"</text>
+  <path d="M690,95 L657,140" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+
+  <rect x="335" y="240" width="350" height="86" rx="10" fill="#ffedd5"/>
+  <text x="351" y="266" font-size="13.5" font-weight="800" fill="#c2410c">গ · অফিসারের বিবেচনা নয় (ফিজিক্যাল উইং)</text>
+  <text x="351" y="288" font-size="11" fill="#1f2937">ফিল্ড অফিসার ল্যাব বেছে নিলে স্বজনপ্রীতির সুযোগ তৈরি হয়।</text>
+  <text x="351" y="306" font-size="11" fill="#1f2937">অফিস বেছে নেওয়ার অধিকার অফিসারের থাকা উচিত নয়।</text>
+  <path d="M510,240 L510,218" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+</svg>
+<div class="row" style="margin-top:6px">
+  <div class="callout sys" style="flex:1"><b>যেখানে সবাই একমত।</b> স্যাম্পল এমন অফিসেই যাবে যা টেস্টটি সত্যিই করতে পারে। ফলাফল নির্ভরযোগ্য হতে হবে। টেস্ট যেখানেই হোক, আবেদনকারী একই জাতীয় ফি দেবেন।</div>
+  <div class="callout warn" style="flex:1"><b>যেখানে মতভেদ।</b> কেউ পছন্দ করতে পারবেন কি না, কে পারবেন, কোন ধাপে, এবং কারণ লিপিবদ্ধ হবে কি না। পরের আটটি ডিজাইন এই প্রশ্নগুলোর ভিন্ন ভিন্ন উত্তর।</div>
+</div>
+<div class="row" style="margin-top:12px">
+  ${[["প্রস্তাবনাটি কীভাবে সাজানো", "আটটি ডিজাইন, প্রতিটি একই ১২-প্যারামিটারের ডেমো পণ্যে দুটি বাস্তব পরিস্থিতিতে যাচাই: ল্যাবসহ অফিসের আওতাধীন কারখানা (রাজশাহী) এবং ল্যাববিহীন অফিসের আওতাধীন কারখানা (পাবনা)।"],
+     ["কী পরিমাপ করা হয়েছে", "১২টি টেস্ট কোথায় যায়, কয়টি আলাদা স্যাম্পল সেট সিল করে পাঠাতে হয়, সেগুলো কত দূর যায়, এবং আবেদনকারীর অনুরোধ পূরণ হয় কি না।"],
+     ["আপনার কাছে যা চাওয়া হচ্ছে", "একটি ডিজাইন বা ডিজাইনের সমন্বয় বেছে নেওয়া এবং যেকোনো ডিজাইনে প্রযোজ্য ছয়টি প্রশ্নের উত্তর দেওয়া (পৃষ্ঠা ১৭)। পৃষ্ঠা ১৯-এ বিবেচনার জন্য একটি সমন্বয় প্রস্তাব করা হয়েছে।"]].map(([h, t], i) => `<div class="card" style="flex:1;display:flex;gap:10px"><span class="big" style="color:#d1d5db">${i + 1}</span><div><h3>${h}</h3>${t}</div></div>`).join("")}
+</div>`);
+
+/* ২ — নেটওয়ার্ক */
+const chemN = OFFICES.filter(o => o[3]).length, physN = OFFICES.filter(o => o[4]).length, noneN = OFFICES.filter(o => !o[3] && !o[4]).length;
+page("২", "বর্তমান ল্যাব নেটওয়ার্ক", "কোথায় ল্যাব আছে", `
+<div class="row" style="align-items:flex-start">
+  <div>${mapSVG({ id: "net", W: 440, H: 560, scale: 1.2, labels: "all", showBenches: true })}</div>
+  <div class="col" style="flex:1">
+    <div class="row">
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--chem)">${chemN}</div>টি অফিসে<br>কেমিক্যাল ল্যাব</div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--phys)">${physN}</div>টি অফিসে<br>ফিজিক্যাল ল্যাব</div>
+      <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--muted)">${noneN}</div>টি অফিসে<br>কোনো ল্যাব নেই</div>
+    </div>
+    <div class="legend"><span>${SW("#0f766e")}কেমিক্যাল ল্যাব</span><span>${SW("#c2410c")}ফিজিক্যাল ল্যাব</span><span><svg width="8" height="8"><circle cx="4" cy="4" r="3" fill="#d1d5db"/></svg>ল্যাববিহীন অফিস</span></div>
+    <div class="card"><h3>মানচিত্র থেকে যা বোঝা যায়</h3>
+      <ul class="tight">
+        <li><b>১২টি অফিসের প্রতিটি স্যাম্পলই অন্য অফিসে যায়।</b> তাদের কোনো ল্যাব নেই, তাই প্রতিটি আবেদনেই এই প্রশ্ন ওঠে।</li>
+        <li><b>৩টি অফিসে কেমিক্যাল আছে কিন্তু ফিজিক্যাল ল্যাব নেই</b> (ময়মনসিংহ, কুমিল্লা, কক্সবাজার), তাই দুই ধরনের টেস্ট লাগে এমন পণ্য ভাগ হয়ে যায়।</li>
+        <li><b>ল্যাব থাকা মানেই টেস্ট করতে পারা নয়।</b> প্রতিটি অফিস টেস্ট ধরে ধরে ঘোষণা করে কোনটি নিজে করে আর কোনটি স্বীকৃত বাইরের ল্যাবে আউটসোর্স করে। ঘোষণা না থাকলে টেস্টটি অন্য বিএসটিআই অফিসে যেতে হবে।</li>
+        <li>অবস্থানগুলো আনুমানিক ও প্রতীকী — জরিপ মানচিত্র নয়।</li>
+      </ul>
+    </div>
+    <div class="card"><h3>একটি অফিস তিনভাবে একটি টেস্ট কভার করতে পারে</h3>
+      <div class="row" style="gap:8px">
+        <div class="card" style="flex:1;background:#f9fafb"><div><span class="chip chem">কে১</span> <b>নিজস্ব ল্যাব</b></div><div class="note" style="color:#374151">অফিস নিজেই টেস্ট করে। নিজস্ব কর্মকর্তারা স্বাক্ষর করেন।</div></div>
+        <div class="card" style="flex:1;background:#f9fafb"><div><span class="chip chem o">কে৬</span> <b>আউটসোর্স</b></div><div class="note" style="color:#374151">অফিসই দায়িত্বে থাকে; স্বীকৃত বাইরের ল্যাবে পাঠায়, ফলাফল এন্ট্রি ও স্বাক্ষর করে।</div></div>
+        <div class="card" style="flex:1;background:#f9fafb"><div><b>কভার করে না → অন্যত্র যায়</b></div><div class="note" style="color:#374151">স্যাম্পল অন্য একটি সক্ষম বিএসটিআই অফিসে যায়। <b style="color:var(--cm)">মতপার্থক্য এখানেই।</b></div></div>
+      </div>
+    </div>
+  </div>
+</div>`);
+
+/* ৩ — ডেমো পণ্য */
+const ROLE = { "কে১":"নিজ অফিস","কে২":"নিজ অফিস","কে৩":"নিজ অফিস","কে৪":"কাছাকাছি একাধিক","কে৫":"কাছাকাছি একাধিক","কে৬":"নিজ অফিস আউটসোর্স করে","কে৭":"নিকটতম অফিস আউটসোর্স করে","ফি১":"নিজ অফিস","ফি২":"নিজ অফিস","ফি৩":"কাছাকাছি একাধিক","ফি৪":"নিজ অফিস আউটসোর্স করে","ফি৫":"নিকটতম অফিস আউটসোর্স করে" };
+const capRow = p => `<tr><td>${chip(p, "H")}</td><td class="l">${p.n}</td>${CAP_OFFICES.map(o => { const m = p.cap[o]; return `<td>${m ? `<span class="chip ${p.d}${m === "O" ? " o" : ""}">${m === "H" ? "ল্যাব" : "আউট"}</span>` : ""}</td>`; }).join("")}<td class="l note">${ROLE[p.c]}</td></tr>`;
+page("৩", "ডেমো পণ্য — ১২টি প্যারামিটার", "কে কোন টেস্ট কভার করে", `
+<p class="lede">একটি পণ্য, যেমনটি ফিল্ড অফিসার পেতে পারেন: <b>৭টি কেমিক্যাল ও ৫টি ফিজিক্যাল</b> প্যারামিটার। টেবিলে প্রতিটি টেস্টের জন্য কোন অফিস কীভাবে কভার করে তা দেখানো হয়েছে। <b>রাজশাহীর</b> একটি কারখানা থেকে দেখলে, বিতর্কিত পরিস্থিতিটি ঠিক এরকম।</p>
+<div class="row" style="align-items:flex-start">
+  <table class="grid">
+    <tr><th>কোড</th><th class="l">প্যারামিটার (উদাহরণ)</th>${CAP_OFFICES.map(o => `<th>${o}</th>`).join("")}<th class="l">রাজশাহী থেকে</th></tr>
+    <tr><td colspan="9" class="l" style="background:var(--chem-l);font-weight:700;color:var(--chem)">কেমিক্যাল — ৭টি</td></tr>
+    ${PARAMS.slice(0, 7).map(capRow).join("")}
+    <tr><td colspan="9" class="l" style="background:var(--phys-l);font-weight:700;color:var(--phys)">ফিজিক্যাল — ৫টি</td></tr>
+    ${PARAMS.slice(7).map(capRow).join("")}
+  </table>
+  <div class="col" style="width:280px">
+    <div class="card"><h3>টেবিল পড়ার নিয়ম</h3>
+      <div class="legend" style="flex-direction:column;align-items:flex-start;gap:3px">
+        <span><span class="chip chem">ল্যাব</span> ওই অফিসের নিজস্ব ল্যাবে টেস্ট</span>
+        <span><span class="chip chem o">আউট</span> ওই অফিস আউটসোর্স করে কভার করে</span>
+        <span>ফাঁকা — ওই অফিস কভার করে না</span>
+      </div></div>
+    <div class="card"><h3>ব্যবহৃত দূরত্ব (আনুমানিক সড়ক কিমি)</h3>
+      <table class="grid" style="width:100%">
+        <tr><th class="l">গন্তব্য</th><th>রাজশাহী থেকে</th><th>পাবনা থেকে</th></tr>
+        ${CAP_OFFICES.map(o => `<tr><td class="l">${o}</td><td>${KM["রাজশাহী"][o] || "—"}</td><td>${KM["পাবনা"][o]}</td></tr>`).join("")}
+      </table></div>
+    <div class="callout warn">শুধু কে১–কে৩ ও ফি১–ফি২-এর একটি স্পষ্ট ঠিকানা আছে। বাকি <b>১২টির মধ্যে ৭টির</b> ক্ষেত্রে সত্যিকারের পছন্দের সুযোগ আছে — ডিজাইনগুলোর পার্থক্য সেখানেই।</div>
+  </div>
+</div>`);
+
+/* ৪ — দৃশ্যপট */
+page("৪", "দুটি কারখানা, একটি অনুরোধ", "প্রতিটি অপশন যে দৃশ্যপটে যাচাই করা হয়েছে", `
+<div class="row">
+${SCEN.map(s => `<div class="card" style="flex:1">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 style="font-size:15px">${s.id} · ${s.title}</h3><span class="tag t-flex">আবেদনকারীর অনুরোধ: ${s.wish}</span></div>
+  <p style="margin:2px 0 6px">${s.line}</p>
+  <div class="row"><div>${mapSVG({ id: "sc" + s.office, W: 320, H: 400, scale: 1.2, from: s.office, routes: [{ o: s.wish, km: km(s, s.wish), dash: 1, color: "#6d28d9" }], labels: CAP_OFFICES })}</div>
+  <div class="col" style="flex:1">
+    <div><b>নিজ অফিস কভার করতে পারে</b><div>${PARAMS.filter(p => p.cap[s.office]).map(p => chip(p, p.cap[s.office])).join("") || '<span class="note">কিছুই না — কোনো ল্যাব নেই</span>'}</div></div>
+    <div><b>অন্যত্র পাঠাতে হবে</b><div>${PARAMS.filter(p => !p.cap[s.office]).map(p => chip(p, "H")).join("")}</div></div>
+    <div><b>${s.wish} যা নিতে পারে</b><div>${PARAMS.filter(p => p.cap[s.wish]).map(p => chip(p, p.cap[s.wish])).join("")}</div><div class="note">${PARAMS.filter(p => !p.cap[s.wish]).map(p => p.c).join(", ")} কোনো ডিজাইনেই ${s.wish}য় যেতে পারে না।</div></div>
+  </div></div>
+</div>`).join("")}
+</div>
+<div class="callout" style="margin-top:8px">পরের পৃষ্ঠাগুলোতে প্রতিটি ডিজাইনের জন্য দেখানো হয়েছে <b>কে সিদ্ধান্ত নেন</b> (একটি ফাইলের চারটি ধাপজুড়ে সুইমলেন ডায়াগ্রাম) এবং দুটি দৃশ্যপটেই <b>১২টি টেস্ট কোথায় যায়</b>। প্রতিবার দুটি সংখ্যা গোনা হয়েছে: আলাদা কয়টি <b>স্যাম্পল সেট</b> সিল করে পাঠাতে হয় (প্রতি গন্তব্যে একটি), এবং সেগুলো কত <b>কিমি</b> যায়।</div>`);
+
+/* ৫ — এক নজরে */
+page("৫", "এক নজরে আটটি ডিজাইন", "কে সিদ্ধান্ত নেন, এবং তা বাধ্যতামূলক কি না", `
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+${OPTIONS.map(o => `<div class="card" style="min-height:190px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="big" style="font-size:22px">${o.n}</span><span class="tag ${KIND[o.kind][0]}">${KIND[o.kind][1]}</span></div>
+  <h3 style="margin-top:2px">${o.name}</h3>
+  <div class="note" style="margin-bottom:3px">সিদ্ধান্ত: <b style="color:var(--ink)">${o.who}</b></div>
+  <div style="font-size:10px">${o.idea}</div></div>`).join("")}
+</div>
+<div class="legend" style="margin-top:8px"><span class="tag t-bind">বাধ্যতামূলক</span> কেউ পছন্দ করেন না · <span class="tag t-flex">নমনীয়</span> একজন ব্যক্তি স্বাধীনভাবে পছন্দ করেন · <span class="tag t-mix">মিশ্র</span> সীমিত বা নিয়ন্ত্রিত পছন্দ। অপশন ৪ হলো সিস্টেম এখন যেভাবে কাজ করে।</div>`);
+
+/* অপশন পৃষ্ঠা */
+for (const o of OPTIONS) {
+  const outs = SCEN.map(s => {
+    const r = o.run(s);
+    const altBlock = o.alt ? `<div style="margin-top:4px;padding-top:3px;border-top:1px dashed var(--line)"><div class="note" style="color:var(--cm);font-weight:700">${s.wish}র অনুরোধ অনুমোদিত হলে:</div>${strip(s, o.alt(s))}</div>` : "";
+    return `<div class="card" style="flex:1;padding:5px 8px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${s.id} · ${s.office}</b><span class="note">${o.alt ? "ডিফল্ট" : o.runNote || ""}</span></div>
+      <div class="row" style="gap:8px;margin-top:2px">
+        <div>${mapSVG({ id: "o" + o.n + s.office, W: 175, H: 220, scale: 0.85, from: s.office, routes: routesFor(s, r), labels: [] })}</div>
+        <div style="flex:1">${strip(s, r)}${altBlock}</div>
+      </div></div>`;
+  }).join("");
+  page(`অপশন ${o.n}`, o.name, `<span class="tag ${KIND[o.kind][0]}">${KIND[o.kind][1]}</span> &nbsp;সিদ্ধান্ত: <b>${o.who}</b>`, `
+  <p class="lede" style="margin-bottom:3px">${o.idea}</p>
+  ${swim(o.swim, 142)}
+  ${SWIM_LEGEND}
+  <div class="row" style="margin-top:5px">${outs}</div>
+  <div class="row" style="margin-top:5px">
+    <div class="card" style="flex:1"><h3 style="color:var(--good)">সুবিধা</h3><ul class="tight pro">${o.pros.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="flex:1"><h3 style="color:var(--bad)">ঝুঁকি</h3><ul class="tight con">${o.cons.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="width:235px"><h3>মূল্যায়ন</h3><div class="score">${CRIT.map((c, i) => `<span>${c}</span>${dots(o.score[i])}`).join("")}</div></div>
+  </div>`);
+}
+
+/* ৬ — পাশাপাশি ফলাফল */
+const outRow = o => SCEN.map(s => {
+  const sm = summary(s, o.run(s)), alt = o.alt ? summary(s, o.alt(s)) : null;
+  return `<td><b>${sm.dests}</b>${alt ? ` <span class="note">(${alt.dests})</span>` : ""}</td><td>${sm.km}${alt ? ` <span class="note">(${alt.km})</span>` : ""}</td><td>${sm.wishTests}/${sm.wishPossible}${alt ? ` <span class="note">(${alt.wishTests})</span>` : ""}</td>
+    <td class="l" style="font-size:9.5px">${sm.groups.map(g => `${g.o}&nbsp;${g.items.length}`).join(" · ")}</td>`;
+}).join("");
+page("৬", "পাশাপাশি ফলাফল", "একই পণ্য, একই দুটি কারখানা", `
+<table class="grid" style="width:100%">
+  <tr><th rowspan="2" class="l">ডিজাইন</th><th rowspan="2">সিদ্ধান্ত</th><th colspan="4" style="background:#e5e7eb">দৃশ্যপট ১ · রাজশাহীর কারখানা</th><th colspan="4" style="background:#e5e7eb">দৃশ্যপট ২ · পাবনার কারখানা</th></tr>
+  <tr>${["সেট", "কিমি", "ঢাকার অনুরোধ", "অফিসপ্রতি টেস্ট"].map(h => `<th>${h}</th>`).join("").repeat(2)}</tr>
+  ${OPTIONS.map(o => `<tr><td class="l"><b>${o.n}</b> ${o.name}</td><td class="l note">${o.who}</td>${outRow(o)}</tr>`).join("")}
+</table>
+<div class="note" style="margin-top:4px">অপশন ৭-এর বন্ধনীর সংখ্যাগুলো আবেদনকারীর ব্যতিক্রমের অনুরোধ অনুমোদিত হলে যে ফল হয় তা। <i>সেট</i> = আলাদা সিলকৃত স্যাম্পল সেট, প্রতি গন্তব্য অফিসে একটি। <i>কিমি</i> = নিজ অফিসের বাইরে যাওয়া সেটগুলোর মোট দূরত্ব।</div>
+<div class="row" style="margin-top:9px">
+  <div class="callout sys" style="flex:1"><b>নিয়মগুলোর পার্থক্য শুধু সেই ৭টি টেস্টে যেখানে সত্যিকারের পছন্দ আছে।</b> প্রতিটি বাধ্যতামূলক ডিজাইনে কে১–কে৩ ও ফি১–ফি২ রাজশাহীতেই থাকে। কে৭ ও ফি৫ কেবল এক-দুটি অফিসেই যেতে পারে।</div>
+  <div class="callout" style="flex:1"><b>ল্যাববিহীন অফিসেই অনুরোধ আর নিয়মের সংঘাত সবচেয়ে বেশি।</b> দৃশ্যপট ২-এ ঢাকার অনুরোধ ১২টির মধ্যে ১০টি টেস্ট সরিয়ে নেয়। নিয়ম সেগুলো রাজশাহী, রংপুর ও খুলনায় পাঠায়।</div>
+  <div class="callout warn" style="flex:1"><b>"নিকটতম" আর "সবচেয়ে কম সেট" এক জিনিস নয়।</b> পাবনার জন্য অপশন ১ পাঠায় ৪টি সেট, অপশন ২ পাঠায় ৩টি। প্রতিটি সেটের জন্য আলাদা সিল, বাক্স, কুরিয়ার ও চিঠি।</div>
+</div>`);
+
+/* ৭ — মূল্যায়ন */
+page("৭", "মূল্যায়ন", "১ = দুর্বল · ৫ = শক্তিশালী — আলোচনার জন্য একটি বিবেচনা, পরিমাপ নয়", `
+<table class="grid heat" style="width:100%;font-size:11px">
+  <tr><th class="l">ডিজাইন</th>${CRIT.map(c => `<th>${c}</th>`).join("")}<th>মোট</th><th class="l">যাদের দাবি পূরণ করে</th></tr>
+  ${OPTIONS.map(o => `<tr><td class="l"><b>${o.n}</b> ${o.name}</td>${o.score.map(v => `<td class="s${v}"><b>${v}</b></td>`).join("")}<td><b>${o.score.reduce((a, b) => a + b, 0)}</b></td>
+  <td class="l note">${({1:"ফিজিক্যাল উইং",2:"ফিজিক্যাল উইং; লজিস্টিকস",3:"নিয়মভিত্তিক অবস্থান",4:"সিএম উইং (বর্তমান)",5:"সিএম উইং",6:"আংশিক উভয়",7:"তিনটি অবস্থানই",8:"দ্রুত ফলাফল"})[o.n]}</td></tr>`).join("")}
+</table>
+<div class="row" style="margin-top:8px;align-items:flex-start">
+  <svg width="600" height="288" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="10" width="460" height="200" fill="#f9fafb" stroke="#e5e7eb"/>
+    <line x1="270" y1="10" x2="270" y2="210" stroke="#e5e7eb"/><line x1="40" y1="110" x2="500" y2="110" stroke="#e5e7eb"/>
+    <text x="270" y="238" font-size="10.5" text-anchor="middle" fill="#374151" font-weight="700">ক্লায়েন্টের সুবিধা →</text>
+    <text x="16" y="110" font-size="10.5" text-anchor="middle" fill="#374151" font-weight="700" transform="rotate(-90 16 110)">স্বজনপ্রীতি প্রতিরোধ →</text>
+    <text x="490" y="26" font-size="9.5" text-anchor="end" fill="#15803d" font-weight="700">লক্ষ্য কোণ</text>
+    ${OPTIONS.map((o, i) => { const x = 40 + (o.score[1] - 0.5) / 5 * 460 + (i % 2 ? 9 : -9), y = 210 - (o.score[0] - 0.5) / 5 * 200 + (i % 3 - 1) * 6;
+      return `<circle cx="${x}" cy="${y}" r="12" fill="${o.kind === "bind" ? "#1d4ed8" : o.kind === "flex" ? "#6d28d9" : "#a16207"}"/><text x="${x}" y="${y + 4}" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">${o.n}</text>`; }).join("")}
+  </svg>
+  <div class="col" style="flex:1">
+    <div class="callout"><b>এক ছবিতে টানাপোড়েন।</b> যে ডিজাইনগুলো স্বজনপ্রীতি ঠেকায় (উপরে) সেগুলো সাধারণত ক্লায়েন্টকে কম সুযোগ দেয় (বামে)। শুধু অপশন ৭ উপরে-ডানের কোণের কাছাকাছি — কারণ এতে পছন্দের সুযোগ কেবল লিপিবদ্ধ ও অনুমোদিত অনুরোধের মাধ্যমেই আসে।</div>
+    <div class="legend"><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#1d4ed8"/></svg>বাধ্যতামূলক</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#6d28d9"/></svg>নমনীয়</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="#a16207"/></svg>মিশ্র</span></div>
+    <div class="note">নম্বরগুলো প্রস্তুতকারীর মূল্যায়ন, কর্তৃপক্ষ প্রয়োজনে সংশোধন করবেন। আগের পৃষ্ঠার ফলাফলগুলো হিসাব করে বের করা — সেগুলো মতামত নয়।</div>
+  </div>
+</div>`);
+
+/* ৮ — প্রশ্ন */
+page("৮", "যেকোনো ডিজাইনে যে প্রশ্নগুলোর উত্তর লাগবে", "যে অপশনই বেছে নেওয়া হোক, এগুলো ঠিক করতে হবে", `
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+  <div class="card"><h3>প্রশ্ন ১ · অন্য অফিসের বিএসটিআই ল্যাব, নাকি নিজ অফিসে আউটসোর্স?</h3>
+    <svg width="480" height="118" viewBox="0 0 480 118" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="38" width="96" height="40" rx="6" fill="#111827"/><text x="48" y="63" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">রাজশাহী</text>
+      <rect x="108" y="47" width="36" height="22" rx="4" fill="#fff" stroke="#0f766e" stroke-dasharray="3 2" stroke-width="1.5"/><text x="126" y="62" font-size="10.5" fill="#0f766e" font-weight="700" text-anchor="middle">কে৬</text>
+      <path d="M150,52 L240,20" stroke="#374151" stroke-width="1.6"/><path d="M150,66 L240,98" stroke="#374151" stroke-width="1.6"/>
+      <rect x="242" y="2" width="236" height="38" rx="6" fill="#f3f4f6"/><text x="252" y="18" font-size="10.5" font-weight="700">(ক) রাজশাহীতেই আউটসোর্স</text><text x="252" y="33" font-size="9.5" fill="#6b7280">পরিবহন নেই; বাইরের ল্যাবের রিপোর্ট, বিএসটিআই স্বাক্ষর</text>
+      <rect x="242" y="78" width="236" height="38" rx="6" fill="#f3f4f6"/><text x="252" y="94" font-size="10.5" font-weight="700">(খ) ঢাকার নিজস্ব ল্যাবে পাঠানো, ২৫৫ কিমি</text><text x="252" y="109" font-size="9.5" fill="#6b7280">বিএসটিআই নিজে টেস্ট করে; পরিবহন, সময় বেশি</text>
+    </svg>
+    <div class="note">ডেমোতে (ক) ধরা হয়েছে। (খ) বেছে নিলে প্রতিটি অপশনে কে৬ ও ফি৪-এর গন্তব্য বদলাবে।</div></div>
+  <div class="card"><h3>প্রশ্ন ২ · গন্তব্য কখন চূড়ান্ত হবে?</h3>
+    <svg width="480" height="104" viewBox="0 0 480 104" xmlns="http://www.w3.org/2000/svg">
+      <line x1="10" y1="54" x2="470" y2="54" stroke="#d1d5db" stroke-width="4"/>
+      ${[["আবেদন",20,"পণ্য জানা"],["স্যাম্পলিং",170,"ভ্যারিয়েন্ট প্রাপ্ত → টেস্ট জানা"],["রিপোর্ট অনুমোদন",320,"বর্তমানে রাউটিং স্থির"],["প্রেরণ",455,"বদলানোর সময় নেই"]].map(([t, x, n], i) =>
+        `<circle cx="${x}" cy="54" r="8" fill="${i === 2 ? "#1d4ed8" : "#111827"}"/><text x="${x}" y="34" font-size="10.5" font-weight="700" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${t}</text><text x="${x}" y="82" font-size="9.5" fill="#6b7280" text-anchor="${i === 3 ? "end" : i ? "middle" : "start"}">${n}</text>`).join("")}
+    </svg>
+    <div class="note">ফিল্ড অফিসার প্রাপ্ত ভ্যারিয়েন্ট রেকর্ড করার পরই সঠিক টেস্টগুলো জানা যায়। আবেদনের সময় করা পছন্দ তাই কেবল একটি <i>পছন্দ</i> হতে পারে।</div></div>
+  <div class="card"><h3>প্রশ্ন ৩ · আবেদনকারী দূরের অফিস চাইলে খরচ কে বহন করবে?</h3>
+    <ul class="tight"><li><b>টেস্ট ফি বদলাবে না</b> — প্রতি প্যারামিটারে একটিই জাতীয় মূল্য।</li><li><b>অতিরিক্ত কুরিয়ার ও হ্যান্ডলিং খরচ</b> অনুরোধকারী আবেদনকারী বহন করবেন, নাকি বিএসটিআই?</li><li>এর উত্তরের ওপর নির্ভর করে "সুবিধার" অনুরোধ বিরল থাকবে কি না।</li></ul></div>
+  <div class="card"><h3>প্রশ্ন ৪ · "নিকট" কীভাবে মাপা হবে, কোনো সীমা থাকবে কি?</h3>
+    <ul class="tight"><li>প্রধান কার্যালয় কর্তৃক রক্ষিত প্রকাশিত সড়ক-দূরত্বের তালিকা? নাকি যাতায়াতের সময়?</li><li><b>কোনো সীমা থাকবে কি</b> (ডেমোতে ৩০০ কিমি), যার বাইরে নিকটতর বিকল্প থাকলে টেস্ট কখনো যাবে না?</li></ul></div>
+  <div class="card"><h3>প্রশ্ন ৫ · এক বিষয়ের টেস্ট কি দুই অফিসে ভাগ করা যাবে?</h3>
+    <div class="row" style="align-items:center"><div style="flex:1"><ul class="tight"><li><b>ভাগ করা:</b> প্রতিটি টেস্ট যেখানে সবচেয়ে ভালো হয় সেখানে যায়। বেশি সেট, বেশি চিঠি।</li><li><b>একসাথে রাখা:</b> সব কেমিক্যাল টেস্ট এমন একটি অফিসে যায় যা সবগুলো কভার করে, যদিও নিকটতর অফিস কয়েকটি পারে।</li></ul></div>
+    <div><div class="dest" style="margin-bottom:2px"><div class="dn">রংপুর</div><span class="chip chem">কে৪</span><span class="chip chem">কে৫</span><span class="chip chem o">কে৭</span></div><div class="note" style="text-align:center">অথবা</div><div class="dest"><div class="dn">ঢাকা</div><span class="chip chem">কে৪</span><span class="chip chem">কে৫</span></div></div></div></div>
+  <div class="card"><h3>প্রশ্ন ৬ · নির্ধারিত অফিস কাজটি নিতে না পারলে কী হবে?</h3>
+    <ul class="tight"><li>রাউটিং স্থির হওয়ার <b>পরে</b> কোনো ল্যাবের যন্ত্র নষ্ট হলো বা ব্যাকলগ জমে গেল।</li><li>সিল করা স্যাম্পল কে অন্যত্র পাঠাতে পারবেন: গ্রহণকারী উইংয়ের পরিচালক, প্রেরক অফিস প্রধান, নাকি কেউ নন (স্যাম্পল অপেক্ষা করবে)?</li><li>এই পুনঃরাউটিং যেকোনো ব্যতিক্রমের মতোই লগ করা উচিত।</li></ul></div>
+</div>`);
+
+/* ৯ — সুরক্ষা */
+page("৯", "স্বজনপ্রীতির বিরুদ্ধে সুরক্ষা", "যে ডিজাইনে কোনো ব্যক্তি পছন্দ করতে পারেন, সেখানে প্রযোজ্য", `
+<svg width="1020" height="236" viewBox="0 0 1020 236" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  ${[["অনুরোধ", "আবেদনকারী, লিখিতভাবে", "#6d28d9"], ["কারণ কোড", "নির্ধারিত তালিকা থেকে", "#6d28d9"], ["যাচাই", "অফিস সব টেস্ট কভার করে কি না", "#1d4ed8"], ["অনুমোদন", "টেস্টিং উইংয়ের পরিচালক", "#111827"], ["লগ", "কে, কী, কেন, কখন", "#15803d"], ["রিপোর্ট", "মাসিক, অফিস ও অফিসারভিত্তিক", "#15803d"]].map(([t, s, c], i) => {
+    const x = 4 + i * 169;
+    return `<rect x="${x}" y="16" width="150" height="74" rx="10" fill="${c}"/><text x="${x + 75}" y="48" fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${t}</text><text x="${x + 75}" y="70" fill="#fff" font-size="9.5" text-anchor="middle">${s}</text>${i < 5 ? `<path d="M${x + 152},53 L${x + 167},53" stroke="#374151" stroke-width="2" marker-end="url(#a9)"/>` : ""}`; }).join("")}
+  <text x="6" y="124" font-size="12.5" font-weight="800">কারণ কোড (প্রস্তাবিত)</text>
+  ${["আবেদনকারীর টেস্টিং এজেন্ট বা অফিস সেখানে অবস্থিত", "এই পণ্যের আগের ব্যাচ সেখানে টেস্ট হয়েছে (ধারাবাহিকতা)", "ডিফল্ট অফিসে কুরিয়ার / পরিবহন রুট নেই", "ডিফল্ট অফিস ব্যাকলগ বা যন্ত্র অচল ঘোষণা করেছে", "অন্যান্য — লিখিত ব্যাখ্যা আবশ্যক, মাসিক পর্যালোচনা"].map((t, i) => `<rect x="6" y="${136 + i * 19}" width="12" height="12" rx="2" fill="#ede9fe" stroke="#6d28d9"/><text x="24" y="${146 + i * 19}" font-size="10.5">${t}</text>`).join("")}
+  <text x="560" y="124" font-size="12.5" font-weight="800">মাসিক রিপোর্টে যা দেখা যাবে</text>
+  ${[["পাবনা", 3, 41], ["রাজশাহী", 1, 52], ["বগুড়া", 6, 18], ["কুষ্টিয়া", 0, 22]].map(([o, e, n], i) => `<text x="560" y="${150 + i * 20}" font-size="10.5">${o}</text><rect x="630" y="${140 + i * 20}" width="${n * 4}" height="12" fill="#e5e7eb"/><rect x="630" y="${140 + i * 20}" width="${e * 4}" height="12" fill="#6d28d9"/><text x="${638 + n * 4}" y="${150 + i * 20}" font-size="9.5" fill="#6b7280">${n}টি আবেদনে ${e}টি ব্যতিক্রম${e / n > 0.25 ? " ⚠ পর্যালোচনা" : ""}</text>`).join("")}
+  <text x="560" y="230" font-size="9" fill="#9ca3af">উদাহরণমূলক সংখ্যা</text>
+</svg>
+<div class="row" style="margin-top:6px">
+  <div class="callout good" style="flex:1"><b>ইতোমধ্যে চালু: স্যাম্পল কার, ল্যাব তা জানে না।</b> স্যাম্পল কোম্পানির নাম ছাড়া একটি ল্যাব কোডে ল্যাবে পৌঁছায়। তাই ল্যাবে স্বজনপ্রীতির সুরক্ষা আগেই আছে। বাকি ঝুঁকি শুধু <i>স্যাম্পল কোথায় পাঠানো হবে</i> সেই সিদ্ধান্তে।</div>
+  <div class="callout sys" style="flex:1"><b>যিনি পছন্দ থেকে লাভবান হতে পারেন, তিনি অনুমোদনকারী হবেন না।</b> ফিল্ড অফিসার আবেদনকারীর সাথে সাক্ষাৎ করেন, তাই অনুমোদন রাখা হয়েছে কাজ গ্রহণকারী টেস্টিং উইংয়ের হাতে।</div>
+  <div class="callout warn" style="flex:1"><b>যে সুরক্ষা কেউ দেখে না, তা সুরক্ষা নয়।</b> মাসিক রিপোর্ট কর্তৃপক্ষের কাছে যায়। কোনো অফিস বা অফিসারের উচ্চ ব্যতিক্রম-হার খতিয়ে দেখার সংকেত, অনিয়মের প্রমাণ নয়।</div>
+</div>`);
+
+/* ১০ — প্রস্তাবিত সমন্বয় */
+page("১০", "বিবেচনার জন্য একটি সমন্বয়", "ডিফল্ট হিসেবে অপশন ২, ব্যতিক্রমে অপশন ৭, পরে অপশন ৮", `
+<svg width="1020" height="300" viewBox="0 0 1020 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+  <rect x="0" y="110" width="150" height="64" rx="10" fill="#111827"/><text x="75" y="138" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">ফিল্ড অফিসার প্রাপ্ত</text><text x="75" y="157" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">ভ্যারিয়েন্ট রেকর্ড করেন</text>
+  <path d="M152,142 L188,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/>
+  <rect x="190" y="104" width="200" height="76" rx="10" fill="#1d4ed8"/><text x="290" y="129" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">সিস্টেম ডিফল্ট হিসাব করে</text><text x="290" y="148" fill="#fff" font-size="10" text-anchor="middle">আগে নিজ অফিস, তারপর ৩০০ কিমির</text><text x="290" y="164" fill="#fff" font-size="10" text-anchor="middle">মধ্যে সবচেয়ে কম সেট (অপশন ২)</text>
+  <path d="M392,142 L428,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/>
+  <path d="M480,102 L540,142 L480,182 L420,142 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/><text x="480" y="139" font-size="10.5" font-weight="700" text-anchor="middle">ব্যতিক্রমের</text><text x="480" y="154" font-size="10.5" font-weight="700" text-anchor="middle">অনুরোধ?</text>
+  <path d="M542,142 L792,142" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="665" y="133" font-size="10.5" fill="#374151" text-anchor="middle" font-weight="700">না — সাধারণ ক্ষেত্রে</text>
+  <path d="M480,184 L480,226 L548,226" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="488" y="207" font-size="10.5" fill="#6d28d9" font-weight="700">হ্যাঁ</text>
+  <rect x="550" y="194" width="210" height="64" rx="10" fill="#6d28d9"/><text x="655" y="219" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">উইং পরিচালক সিদ্ধান্ত দেন</text><text x="655" y="239" fill="#fff" font-size="10" text-anchor="middle">কারণ কোড · নির্দিষ্ট কর্মদিবসের মধ্যে</text>
+  <path d="M762,226 L870,226 L870,182" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#a10)"/><text x="812" y="217" font-size="10.5" fill="#374151" font-weight="700">অনুমোদন / নাকচ</text>
+  <rect x="794" y="104" width="210" height="76" rx="10" fill="#15803d"/><text x="899" y="130" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">রিপোর্ট অনুমোদিত</text><text x="899" y="149" fill="#fff" font-size="10" text-anchor="middle">গন্তব্য স্থির; সিল, চিঠি</text><text x="899" y="165" fill="#fff" font-size="10" text-anchor="middle">ও ফি ইস্যু</text>
+  <rect x="190" y="8" width="580" height="58" rx="10" fill="#f3f4f6" stroke="#d1d5db" stroke-dasharray="4 3"/><text x="206" y="31" font-size="11.5" font-weight="800">পরবর্তীতে, ল্যাবগুলো সিস্টেমে কিউ হালনাগাদ রাখা শুরু করলে (অপশন ৮)</text><text x="206" y="52" font-size="10.5" fill="#374151">দুটি অফিস অন্য সব দিক থেকে সমান হলে ডিফল্ট কম দূরত্বের বদলে ছোট ব্যাকলগকে প্রাধান্য দিতে পারে।</text>
+  <path d="M290,68 L290,102" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a10)"/>
+  <rect x="0" y="270" width="1010" height="28" rx="6" fill="#fee2e2"/><text x="12" y="289" font-size="11" fill="#b91c1c" font-weight="700">ফিল্ড অফিসার আর টেস্টিং অফিস বেছে নেন না। তিনি যা পেয়েছেন তা রেকর্ড করেন; নিয়ম অথবা অনুমোদিত ব্যতিক্রম গন্তব্য ঠিক করে।</text>
+</svg>
+<div class="row" style="margin-top:5px">
+  <div class="card" style="flex:1;border-top:4px solid var(--chem)"><h3>নিয়মভিত্তিক অবস্থানের জন্য</h3>একটি প্রকাশিত, হিসাবকৃত ডিফল্ট — অনুমোদিত ব্যতিক্রম ছাড়া বাধ্যতামূলক।</div>
+  <div class="card" style="flex:1;border-top:4px solid var(--cm)"><h3>সিএম উইংয়ের জন্য</h3>ক্লায়েন্টের যৌক্তিক কারণের ("আমাদের এজেন্ট ঢাকায়") জন্য একটি আনুষ্ঠানিক পথ, কয়েক দিনের মধ্যে রেকর্ডসহ সিদ্ধান্ত।</div>
+  <div class="card" style="flex:1;border-top:4px solid var(--phys)"><h3>ফিজিক্যাল উইংয়ের জন্য</h3>ফিল্ড অফিসারের কোনো ভূমিকা নেই। অনুমোদনকারী টেস্টিং উইংয়ে, এবং প্রতিটি ব্যতিক্রম রিপোর্ট হয়।</div>
+</div>
+<div class="card" style="margin-top:6px"><h3>এই সমন্বয়ে পাবনার ফাইল (দৃশ্যপট ২)</h3>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1"><div class="note" style="font-weight:700;color:var(--sys)">ডিফল্ট — কোনো অনুরোধ নেই</div>${strip(SCEN[1], opt2(SCEN[1]))}</div>
+    <div style="flex:1"><div class="note" style="font-weight:700;color:var(--cm)">আবেদনকারী ঢাকা চান, কারণ: "আমাদের টেস্টিং এজেন্ট ঢাকায়" — অনুমোদিত</div>${strip(SCEN[1], wish(SCEN[1]))}</div>
+  </div></div>
+<div class="note" style="margin-top:4px">এটি একটি যুক্তিসংগত সমন্বয় হিসেবে উপস্থাপিত, একমাত্র সমাধান হিসেবে নয়। একই ব্যতিক্রম-পথের সাথে অপশন ১, ২ বা ৩-এর যেকোনোটি ডিফল্ট হতে পারে।</div>`);
+
+/* ১১ — বাস্তবায়ন ও সিদ্ধান্ত */
+page("১১", "কী লাগবে, এবং আপনার কাছে যে সিদ্ধান্ত চাওয়া হচ্ছে", "বর্তমান সিস্টেমের তুলনায় কাজের পরিমাণ", `
+<div class="row" style="align-items:flex-start">
+  <table class="grid" style="width:560px">
+    <tr><th class="l">ডিজাইন</th><th>কাজের পরিমাণ</th><th class="l">সিস্টেমে যা বদলাবে</th></tr>
+    ${[[1,"কম","দূরত্ব-তালিকা থেকে নিকটতম হিসাব; অফিসারের পিকার সরানো"],[2,"মাঝারি","১-এর মতো, সাথে সবচেয়ে কম সেটের অনুসন্ধান ও সীমা"],[3,"কম","প্রতি অফিসের অনুমোদিত তালিকা; রক্ষণাবেক্ষণের স্ক্রিন"],[4,"নেই","বর্তমান ব্যবস্থা"],[5,"কম","আবেদন ফরমে একটি পছন্দের ফিল্ড"],[6,"কম","জোন তালিকা; গন্তব্য-তালিকা ফিল্টার"],[7,"মাঝারি","ডিফল্ট (২ বা ৩), সাথে অনুরোধ → অনুমোদন → লগ → রিপোর্ট"],[8,"বেশি","আগে ল্যাবগুলোর লাইভ কিউ; তারপর তার ওপর পিকার"]].map(([n, e, t]) => `<tr><td class="l"><b>${n}</b> ${OPTIONS[n - 1].name}</td><td><span class="tag" style="background:${({"নেই":"#dcfce7","কম":"#dcfce7","মাঝারি":"#fef9c3","বেশি":"#fee2e2"})[e]};color:#374151">${e}</span></td><td class="l" style="font-size:10px">${t}</td></tr>`).join("")}
+  </table>
+  <div class="col" style="flex:1">
+    <div class="callout warn"><b>অফিসগুলো কী কভার করে তা ঘোষণা না করা পর্যন্ত কোনো ডিজাইনই কাজ করবে না।</b> প্রতিটি অপশন সেই অফিসগুলোর মধ্য থেকেই বেছে নেয় যারা টেস্টটি কভার করার ঘোষণা দিয়েছে। আজ ক্যাটালগের <b>৪,৭৭৯টি প্যারামিটারের মধ্যে মাত্র ১১টির</b> জন্য কোনো অফিস ঘোষণা দিয়েছে, তাও ৪টি অফিস থেকে। যে ডিজাইনই বেছে নেওয়া হোক, প্রথম কাজ <i>/labs/coverage</i>-এ এই ঘোষণা সম্পন্ন করা।</div>
+    <div class="callout sys"><b>ইতোমধ্যে তৈরি, সব অপশনে ব্যবহৃত।</b> প্রতিটি অফিস টেস্ট ধরে ধরে ঘোষণা করে কী ও কীভাবে কভার করে। স্যাম্পল শুধু সক্ষম অফিসেই যায়। স্যাম্পলিং রিপোর্ট অনুমোদনের সময় রাউটিং স্থির হয়। স্যাম্পল ল্যাব কোডে ল্যাবে পৌঁছায়।</div>
+    <div class="card"><h3>কর্তৃপক্ষের কাছে যে সিদ্ধান্তগুলো চাওয়া হচ্ছে</h3>
+      ${["স্যাম্পলের গন্তব্য কোন ডিজাইন বা সমন্বয়ে নির্ধারিত হবে", "প্রশ্ন ১ — নিজ অফিসে আউটসোর্সের আগে অন্য অফিসের বিএসটিআই ল্যাব, নাকি উল্টোটা", "প্রশ্ন ২ — আবেদনের সময় আবেদনকারী পছন্দ জানাতে পারবেন কি না", "প্রশ্ন ৩ — আবেদনকারী দূরের অফিস চাইলে অতিরিক্ত খরচ কে বহন করবে", "প্রশ্ন ৪ — দূরত্ব কীভাবে মাপা হবে, এবং সীমা (যদি থাকে)", "প্রশ্ন ৫ — এক বিষয়ের টেস্ট একাধিক অফিসে ভাগ করা যাবে কি না", "প্রশ্ন ৬ — নির্ধারিত অফিস কাজ নিতে না পারলে সিল করা স্যাম্পল কে অন্যত্র পাঠাতে পারবেন", "ব্যতিক্রম অনুমোদিত হলে: অনুমোদনকারী, সময়সীমা ও কারণ কোড", "জোন বা রেফারেল তালিকা বেছে নিলে: কে তৈরি করবেন এবং কত দিন পরপর পর্যালোচনা"].map((t, i) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:2px 0"><svg width="14" height="14" style="flex:none;margin-top:3px"><rect x="1" y="1" width="12" height="12" rx="2" fill="#fff" stroke="#374151" stroke-width="1.5"/></svg><span><b>${i + 1}.</b> ${t}</span></div>`).join("")}
+    </div>
+  </div>
+</div>`);
+
+document.getElementById("doc").innerHTML = pages.join("").replaceAll(TOTAL, pageNo);
+
+// সব ইংরেজি অঙ্ক → বাংলা অঙ্ক (টেক্সট নোডে)
+const BD = "০১২৩৪৫৬৭৮৯";
+const walker = document.createTreeWalker(document.getElementById("doc"), NodeFilter.SHOW_TEXT);
+for (let n; (n = walker.nextNode());) if (/[0-9]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/[0-9]/g, d => BD[d]).replace(/(\d|[০-৯]),(?=[০-৯]{3})/g, "$1,");
+window.__pages = pageNo;
+</script>
+</body>
+</html>
